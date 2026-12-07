@@ -99,12 +99,14 @@ document.addEventListener("click", e => { const h = document.getElementById("sit
 
 /* =========================================================
    SOUNDCLOUD OYNATICI — sol altta, sayfa değişince de çalmaya devam eder
-   SOUNDCLOUD: çalma listesi (set), şarkı ya da profil bağlantısı.
-   (SoundCloud'da: Paylaş → bağlantıyı kopyala, örn. https://soundcloud.com/kullanici/sets/liste)
+   SOUNDCLOUD: listenin numaralı adresi. En sağlam yol bu; profil adresli bağlantılar
+   (soundcloud.com/kullanici/sets/liste) bazen oynatıcıda "geçersiz bağlantı" hatası veriyor.
+   Numarayı bulmak için: SoundCloud'da listede Paylaş → Embed (Yerleştir) → koddaki
+   "api.soundcloud.com/playlists/NUMARA" kısmı. (Liste: RandomZ — soundcloud.com/a-atay-gen-678632974/sets/randomz)
    GIRIS_EKRANI: true ise ilk girişte "giriş" ekranı çıkar; ziyaretçi tıklayınca
    müzik başlar (tarayıcılar tıklama olmadan sesli otomatik çalmaya izin vermez).
    ========================================================= */
-const SOUNDCLOUD = "https://soundcloud.com/a-atay-gen-678632974/sets/randomz";
+const SOUNDCLOUD = "https://api.soundcloud.com/playlists/2341424703";
 const GIRIS_EKRANI = true;
 const KARISIK = true; // true: liste her oturumda yeniden karıştırılır, şarkılar tekrar etmeden rastgele çalar
 // Giriş ekranının ve ana sayfa üst bölümünün arka plan videosu (sessiz döngü).
@@ -113,7 +115,7 @@ const ARKA_PLAN_VIDEO = "videos/arka-plan.mp4";
 
 const store = { get: (k, s) => { try { return (s ? sessionStorage : localStorage).getItem(k); } catch (e) { return null; } },
                 set: (k, v, s) => { try { (s ? sessionStorage : localStorage).setItem(k, v); } catch (e) {} } };
-const scSrc = u => /^https:\/\/(on\.|m\.)?soundcloud\.com\//.test(u)
+const scSrc = u => /^https:\/\/(on\.|m\.|api\.)?soundcloud\.com\//.test(u)
   ? "https://w.soundcloud.com/player/?url=" + encodeURIComponent(u) +
     "&color=%23ff6b1a&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false&visual=false"
   : "";
