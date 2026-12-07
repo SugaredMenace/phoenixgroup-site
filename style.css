@@ -1,0 +1,156 @@
+/*
+  VOICE: Arma 3 CO-OP topluluğu — ciddi ama samimi, gece operasyonu havası
+  IDEA: operasyon brifing dosyası; turuncu közler, siyah zemin
+  PICTURE: hero'da büyük anka logosu, köz parıltısı
+  COLOUR/TYPE: siyah #0b0b0c, panel #151517, turuncu #ff6b1a; Oswald başlık + Inter metin
+  LAYOUT: üst menü (açılır alt sayfalar), tam genişlik bantlar, 1180px içerik
+*/
+:root{
+  color-scheme:dark;
+  --bg:#0b0b0c; --panel:#151517; --panel2:#1d1d20; --line:#2a2a2e;
+  --ink:#f2efe9; --muted:#a9a39a; --or:#ff6b1a; --or2:#c2410c;
+  --head:"Oswald","Arial Narrow",Impact,sans-serif;
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--body);overflow-x:clip}
+a{color:var(--or)}
+img{max-width:100%;display:block}
+h1,h2,h3{font-family:var(--head);font-weight:600;line-height:1.1;text-wrap:balance;margin:0 0 .5em}
+h2{font-size:clamp(28px,4vw,42px)}
+h3{font-size:22px}
+p{margin:0 0 1em;max-width:70ch}
+.wrap{max-width:1180px;margin:0 auto}
+.band{padding:clamp(40px,6vw,88px) max(5vw,16px)}
+.band.alt{background:var(--panel)}
+.btn{display:inline-flex;align-items:center;gap:.5em;min-height:46px;padding:0 22px;border-radius:6px;background:var(--or);color:#140800;font-weight:700;text-decoration:none;transition:background .2s}
+.btn:hover{background:#ff8540}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.ghost:hover{border-color:var(--or);color:var(--or)}
+:focus-visible{outline:2px solid var(--or);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+/* ---------- Üst menü ---------- */
+.top{position:sticky;top:0;z-index:50;background:rgba(11,11,12,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:20px;height:68px;padding:0 max(5vw,16px);max-width:none}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-family:var(--head);font-size:20px;letter-spacing:.04em;flex:none}
+.brand img{width:40px;height:40px;object-fit:contain}
+.menu{display:flex;gap:2px;margin-left:auto;list-style:none;padding:0;margin-block:0}
+.menu>li{position:relative}
+.menu>li>a,.menu>li>button{display:flex;align-items:center;gap:4px;height:44px;padding:0 12px;border:0;background:none;color:var(--ink);font:500 15px var(--body);text-decoration:none;border-radius:6px;cursor:pointer}
+.menu>li>a:hover,.menu>li>button:hover,.menu>li.on>a,.menu>li.on>button{color:var(--or)}
+.menu button::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-2px);margin-left:4px}
+.sub{display:none;position:absolute;top:100%;left:0;min-width:250px;max-height:70vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px;list-style:none;margin:0;box-shadow:0 18px 40px rgba(0,0,0,.5)}
+.menu>li:hover>.sub,.menu>li:focus-within>.sub,.menu>li.open>.sub{display:block}
+.sub a{display:block;padding:8px 12px;color:var(--ink);text-decoration:none;border-radius:5px;font-size:15px}
+.sub a:hover,.sub a[aria-current]{background:var(--panel2);color:var(--or)}
+.sub .grp{padding:10px 12px 4px;color:var(--muted);font-size:13px;font-weight:600}
+.burger{display:none;margin-left:auto;width:44px;height:44px;border:1px solid var(--line);border-radius:6px;background:none;color:var(--ink);cursor:pointer}
+.burger span,.burger span::before,.burger span::after{display:block;width:20px;height:2px;background:currentColor;margin:auto;position:relative}
+.burger span::before,.burger span::after{content:"";position:absolute;left:0}
+.burger span::before{top:-6px}.burger span::after{top:6px}
+@media(max-width:960px){
+  .burger{display:block}
+  .menu{display:none;position:absolute;top:68px;left:0;right:0;flex-direction:column;background:var(--bg);border-bottom:1px solid var(--line);padding:8px max(5vw,16px) 16px;max-height:calc(100vh - 68px);overflow:auto}
+  .top.show .menu{display:flex}
+  .menu>li:hover>.sub{display:none}
+  .menu>li.open>.sub{display:block}
+  .sub{position:static;box-shadow:none;border:0;background:var(--panel);max-height:none}
+}
+
+/* ---------- Alt sayfa başlığı ---------- */
+.phead{padding:clamp(48px,7vw,96px) max(5vw,16px) clamp(32px,4vw,48px);background:radial-gradient(ellipse at 80% 0%,rgba(255,107,26,.22),transparent 60%),var(--panel);border-bottom:1px solid var(--line)}
+.phead h1{font-size:clamp(34px,5vw,54px)}
+.crumb{font-size:14px;color:var(--muted);margin-bottom:12px}
+.crumb a{color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:14px}
+.card{display:block;padding:20px;background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--ink);text-decoration:none;transition:border-color .2s,transform .2s}
+.card:hover{border-color:var(--or);transform:translateY(-2px)}
+.card small{display:block;color:var(--muted);font-size:13px;margin-bottom:4px}
+.card strong{font-family:var(--head);font-size:20px;font-weight:500}
+.todo{padding:28px;border:1px dashed var(--line);border-radius:10px;color:var(--muted)}
+
+/* ---------- Footer ---------- */
+.foot{border-top:1px solid var(--line);padding:40px max(5vw,16px);color:var(--muted);font-size:14px}
+.foot .wrap{display:grid;gap:24px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.foot h3{color:var(--ink);font-size:16px}
+.foot p{max-width:none}
+.foot .copy{grid-column:1/-1;border-top:1px solid var(--line);padding-top:18px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+@media(max-width:700px){.foot .wrap{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- Google Sites'tan aktarılan içerik ---------- */
+.sub .grp a{display:block;padding:0;color:var(--muted);font-size:13px;font-weight:600;background:none}
+.sub .grp a:hover,.sub .grp a[aria-current]{color:var(--or);background:none}
+.phead.has-bg{background:linear-gradient(90deg,rgba(11,11,12,.92),rgba(11,11,12,.55)),var(--bg-img) center/cover,var(--panel)}
+.gs-sec{display:flex;flex-direction:column;gap:20px;padding:clamp(20px,3vw,36px) 0;border-bottom:1px solid var(--line)}
+.gs-sec:first-child{padding-top:0}
+.gs-sec:last-child{border-bottom:0}
+.gs-sec h2{font-size:clamp(26px,3.4vw,38px);margin-bottom:.2em}
+.gs-sec h3{font-size:24px}
+.gs-sec h4{font-family:var(--head);font-weight:500;font-size:19px;margin:0 0 .4em}
+.gs-sec p{max-width:none;color:#d8d2c8}
+.gs-sec ul,.gs-sec ol{margin:0 0 1em;padding-left:22px;color:#d8d2c8}
+.gs-sec li{margin-bottom:.35em}
+.gs-row{display:flex;flex-wrap:wrap;gap:clamp(16px,2.4vw,32px);align-items:flex-start}
+.gs-col{flex:var(--s,1) 1 0;min-width:min(100%,240px);display:flex;flex-direction:column;gap:0}
+.gs-col:has(>.gs-img:only-child),.gs-col:has(>.gs-row){min-width:min(100%,150px)}
+.gs-col:has(>h2:only-child),.gs-col:has(>h3:only-child),.gs-col:has(>.gs-img:only-child){align-self:center}
+.gs-empty{min-width:0}
+.gs-col>:last-child{margin-bottom:0}
+.gs-col>.gs-row+.gs-row,.gs-col>.gs-row+*,.gs-col>*+.gs-row{margin-top:16px}
+.gs-img{margin:0}
+.gs-img img{width:100%;height:auto;border-radius:8px}
+.gs-img a{display:block}
+.gs-sec .vid{aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;border:1px solid var(--line)}
+.gs-sec .vid iframe{width:100%;height:100%;border:0}
+.ta-center{text-align:center;margin-inline:auto}
+.ta-right{text-align:right}
+.ta-justify{text-align:justify}
+h2.ta-center,h3.ta-center,h4.ta-center{text-align:center}
+@media(max-width:760px){
+  .gs-col{flex-basis:100%}
+  .gs-empty{display:none}
+}
+
+/* ---------- SoundCloud oynatıcı (sol alt) ---------- */
+#phx-player{position:fixed;left:16px;bottom:16px;z-index:60;width:min(340px,calc(100vw - 32px));background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 40px rgba(0,0,0,.55);overflow:hidden}
+#phx-player .pl-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px 8px 14px;cursor:pointer;user-select:none}
+#phx-player .pl-title{display:flex;align-items:center;gap:8px;font:600 14px var(--body)}
+#phx-player .pl-title svg{width:18px;height:18px;color:var(--or)}
+#phx-player .pl-toggle{width:32px;height:32px;border:0;border-radius:6px;background:none;color:var(--muted);cursor:pointer;display:grid;place-items:center}
+#phx-player .pl-toggle::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+#phx-player .pl-toggle:hover{color:var(--or);background:var(--panel2)}
+#phx-player .pl-body{padding:0 8px 8px}
+#phx-player iframe{display:block;width:100%;height:166px;border:0;border-radius:8px;background:#fff}
+#phx-player .pl-empty{margin:0;padding:6px 6px 8px;font-size:13px;color:var(--muted)}
+/* küçültülünce iframe DOM'da kalır (müzik durmaz), sadece görünmez olur */
+#phx-player.min{width:auto}
+#phx-player.min .pl-body{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0}
+#phx-player.min .pl-toggle::after{transform:translateY(2px) rotate(-135deg)}
+@media(max-width:600px){#phx-player{left:10px;bottom:10px}}
+@media print{#phx-player{display:none}}
+
+/* ---------- Giriş ekranı (ilk tıklamada müziği başlatır) ---------- */
+html.gated{overflow:hidden}
+#phx-gate{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 45%,rgba(255,107,26,.18),transparent 55%),linear-gradient(180deg,rgba(11,11,12,.55),rgba(11,11,12,.75));transition:opacity .5s}
+#phx-gate.out{opacity:0;pointer-events:none}
+#phx-gate button{display:grid;justify-items:center;gap:14px;padding:32px;border:0;background:none;color:var(--ink);cursor:pointer}
+#phx-gate img{width:clamp(120px,22vw,190px);filter:drop-shadow(0 10px 40px rgba(255,107,26,.5));transition:transform .3s}
+#phx-gate button:hover img{transform:scale(1.05)}
+#phx-gate strong{font-family:var(--head);font-weight:600;font-size:clamp(30px,6vw,52px);letter-spacing:.06em}
+#phx-gate span{color:var(--muted);font-size:15px;letter-spacing:.12em;text-transform:uppercase;animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.4}}
+
+/* ---------- Arka plan videosu ---------- */
+#phx-vid{position:fixed;inset:0;z-index:99;overflow:hidden;pointer-events:none;container-type:size;
+  background:url(images/hero.png) center/cover,#0b0b0c;transition:opacity .6s}
+#phx-vid iframe{position:absolute;top:50%;left:50%;border:0;transform:translate(-50%,-50%) scale(1.12);
+  width:max(100cqw,177.78cqh);height:max(100cqh,56.25cqw);opacity:0;transition:opacity 1s}
+#phx-vid.playing iframe{opacity:1}
+#phx-vid video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1s}
+#phx-vid.playing video{opacity:1}
+#phx-vid[data-mode="hero"]{position:absolute;inset:auto 0 auto 0;z-index:0}
+#phx-vid[data-mode="off"]{opacity:0;visibility:hidden}
+html.has-vid .hero{background:linear-gradient(180deg,rgba(11,11,12,.45),rgba(11,11,12,.25) 40%,var(--bg) 97%);z-index:1}
+html.has-vid .hero h1,html.has-vid .hero p{text-shadow:0 2px 18px rgba(0,0,0,.85),0 0 2px rgba(0,0,0,.6)}

@@ -1,0 +1,10 @@
+Bu klasöre görselleri şu isimlerle koy (eksik olanın yerine turuncu-siyah bir geçiş görünür):
+
+logo.png      - Phoenix logosu (şeffaf arka planlı PNG ideal)
+hero.jpg      - Ana sayfanın en üstündeki arka plan
+campaign.jpg  - Ana Campaign kartının görseli
+funop.jpg     - FUNOP kartının görseli (C3lta_)
+discord.jpg   - "Aramıza katılmak mı istiyorsun?" kartı
+units.jpg     - Arma 3 Units kartı
+
+Önerilen genişlik: 1280-1920 px. JPG'ler 500 KB altında olursa site hızlı açılır.

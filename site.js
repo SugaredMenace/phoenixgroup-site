@@ -1,0 +1,298 @@
+/* =========================================================
+   PHOENIX GROUP — ortak menü ve alt bilgi
+   Menüye sayfa eklemek/çıkarmak için sadece NAV listesini düzenle.
+   { grp: "Başlık" } satırı açılır menüde ara başlık olur.
+   ========================================================= */
+{
+const DISCORD = "https://discord.gg/E3cv2ky9TG";
+const UNITS = "https://units.arma3.com/unit/phoenix-community";
+
+const NAV = [
+  { t: "Ana Sayfa", h: "index.html" },
+  { t: "Eğitim Rehberi", h: "egitim-rehberi.html", sub: [
+    { t: "Saha Medikali", h: "egitim-saha-medikali.html" },
+    { t: "Basit Operatör Kiti", h: "egitim-basit-operator-kiti.html" },
+    { t: "CQB", h: "egitim-cqb.html" },
+    { t: "Dalış Operasyonları", h: "egitim-dalis-operasyonlari.html" },
+    { t: "Gece Operasyonları", h: "egitim-gece-operasyonlari.html" },
+    { t: "Telsiz Eğitimi (ACRE2)", h: "egitim-telsiz-acre2.html" },
+    { t: "Lojistik Kullanımı", h: "egitim-lojistik-kullanimi.html" },
+    { t: "Sinyal ve Renkler", h: "egitim-sinyal-ve-renkler.html" }
+  ]},
+  { t: "Campaign'ler", h: "campaignler.html", sub: [
+    { grp: "2035", h: "campaign-2035.html" },
+    { t: "Operation East Wind", h: "campaign-2035-east-wind.html" },
+    { grp: "1970-1990 Spetsnaz", h: "campaign-spetsnaz.html" },
+    { t: "Operation Entry", h: "campaign-spetsnaz-entry.html" },
+    { t: "Operation Strike Hidden in Deep", h: "campaign-spetsnaz-strike-hidden-in-deep.html" },
+    { grp: "1990-2007 USMC", h: "campaign-usmc.html" },
+    { t: "Operation Desert Storm", h: "campaign-usmc-desert-storm.html" },
+    { t: "Operation Anaconda", h: "campaign-usmc-anaconda.html" },
+    { t: "Operation Free Sahrani", h: "campaign-usmc-free-sahrani.html" },
+    { grp: "Diğer" },
+    { t: "WW2", h: "campaign-ww2.html" },
+    { grp: "PMC", h: "campaign-pmc.html" },
+    { t: "Operation Sombre", h: "campaign-pmc-sombre.html" },
+    { t: "Operatörler (PMC)", h: "campaign-pmc-operatorler.html" },
+    { grp: "Finlandiya" },
+    { t: "Finnish Coastal Jaegers", h: "campaign-finnish-coastal-jaegers.html" }
+  ]},
+  { t: "Araçlar ve Lojistik", h: "araclar-ve-lojistik.html", sub: [
+    { t: "Kara Araçları", h: "araclar-kara-araclari.html" },
+    { t: "İkmaller", h: "araclar-ikmaller.html" }
+  ]},
+  { t: "Phoenix Nest", h: "phoenix-nest.html" },
+  { t: "Operatörler", h: "operatorler.html", sub:
+    ["Sugar","Hades","Skif","Belali","Maekan","Sanitater","Rommel","Marty","Nova","Oliver","Tubedis","Snake","Dream"]
+      .map(n => ({ t: n, h: "operator-" + n.toLowerCase() + ".html" }))
+  }
+];
+window.PHX_NAV = NAV;
+
+let here = "";
+const isHere = h => h.toLowerCase() === here;
+
+const item = n => {
+  if (!n.sub) return `<li class="${isHere(n.h) ? "on" : ""}"><a href="${n.h}"${isHere(n.h) ? ' aria-current="page"' : ""}>${n.t}</a></li>`;
+  const on = isHere(n.h) || n.sub.some(s => s.h && isHere(s.h));
+  const subs = n.sub.map(s => s.grp
+    ? (s.h ? `<li class="grp"><a href="${s.h}"${isHere(s.h) ? ' aria-current="page"' : ""}>${s.grp}</a></li>` : `<li class="grp">${s.grp}</li>`)
+    : `<li><a href="${s.h}"${isHere(s.h) ? ' aria-current="page"' : ""}>${s.t}</a></li>`).join("");
+  return `<li class="${on ? "on" : ""}"><button type="button" aria-expanded="false">${n.t}</button>
+    <ul class="sub"><li><a href="${n.h}"${isHere(n.h) ? ' aria-current="page"' : ""}><strong>Tümü — ${n.t}</strong></a></li>${subs}</ul></li>`;
+};
+
+function chrome() {
+here = (decodeURIComponent(location.pathname).split("/").pop() || "index.html").toLowerCase();
+const header = document.getElementById("site-header");
+if (header) {
+  header.className = "top";
+  header.innerHTML = `<div class="wrap">
+    <a class="brand" href="index.html"><img src="images/logo.png" alt="" onerror="this.remove()">PHOENIX GROUP</a>
+    <button class="burger" type="button" aria-label="Menüyü aç"><span></span></button>
+    <ul class="menu">${NAV.map(item).join("")}</ul></div>`;
+  header.querySelector(".burger").addEventListener("click", () => header.classList.toggle("show"));
+  header.querySelectorAll(".menu > li > button").forEach(b => b.addEventListener("click", () => {
+    const li = b.parentElement, open = !li.classList.contains("open");
+    header.querySelectorAll(".menu > li.open").forEach(x => { x.classList.remove("open"); x.firstElementChild.setAttribute("aria-expanded", "false"); });
+    if (open) { li.classList.add("open"); b.setAttribute("aria-expanded", "true"); }
+  }));
+}
+
+const footer = document.getElementById("site-footer");
+if (footer) {
+  footer.className = "foot";
+  footer.innerHTML = `<div class="wrap">
+    <div><h3>Bilgilendirme 🇹🇷</h3>
+      <p>Site üzerinde bulunan artworklerin çoğu çeşitli Arma 3 Artwork sunucularından alınmış ve yapımcılarının rızası alınmış bir şekilde paylaşılmıştır ve kendi artwork'lerin altına alıntılandırılmışlardır. Discord hesabını silen yapımcıların artworklerine alıntılandırılma yapılmamıştır. Eğer ki bir hata yapıldığını ya da izinsiz kullanım durumu olduğunu düşünüyorsanız, lütfen Discord üzerinden bizimle iletişime geçin.</p>
+      <p>Saygılarla,<br>Phoenix Group Yönetimi.</p></div>
+    <div><h3>Disclaimer 🇬🇧</h3>
+      <p>Most of the artworks that are used on the website have been taken from various Arma Artwork servers with the permission of their authors, and they have been credited below their artworks. Authors who have deleted their accounts are left uncredited. If you think there is a mistake or unauthorized use of art, please contact us on Discord.</p>
+      <p>Regards,<br>Phoenix Group Administration.</p></div>
+    <div class="copy"><span>PHOENIX GROUP</span>
+      <span><a href="${DISCORD}" target="_blank" rel="noopener">Discord</a> · <a href="${UNITS}" target="_blank" rel="noopener">Arma 3 Units</a></span></div>
+  </div>`;
+}
+}
+chrome();
+document.addEventListener("click", e => { const h = document.getElementById("site-header"); if (h && !h.contains(e.target)) h.querySelectorAll(".menu > li.open").forEach(x => x.classList.remove("open")); });
+
+/* =========================================================
+   SOUNDCLOUD OYNATICI — sol altta, sayfa değişince de çalmaya devam eder
+   SOUNDCLOUD: çalma listesi (set), şarkı ya da profil bağlantısı.
+   (SoundCloud'da: Paylaş → bağlantıyı kopyala, örn. https://soundcloud.com/kullanici/sets/liste)
+   GIRIS_EKRANI: true ise ilk girişte "giriş" ekranı çıkar; ziyaretçi tıklayınca
+   müzik başlar (tarayıcılar tıklama olmadan sesli otomatik çalmaya izin vermez).
+   ========================================================= */
+const SOUNDCLOUD = "https://soundcloud.com/a-atay-gen-678632974/sets/randomz";
+const GIRIS_EKRANI = true;
+const KARISIK = true; // true: liste her oturumda yeniden karıştırılır, şarkılar tekrar etmeden rastgele çalar
+// Giriş ekranının ve ana sayfa üst bölümünün arka plan videosu (sessiz döngü).
+// Sitedeki bir dosya ("videos/arka-plan.mp4") ya da YouTube bağlantısı olabilir. Boş bırakılırsa fotoğraf kalır.
+const ARKA_PLAN_VIDEO = "videos/arka-plan.mp4";
+
+const store = { get: (k, s) => { try { return (s ? sessionStorage : localStorage).getItem(k); } catch (e) { return null; } },
+                set: (k, v, s) => { try { (s ? sessionStorage : localStorage).setItem(k, v); } catch (e) {} } };
+const scSrc = u => /^https:\/\/(on\.|m\.)?soundcloud\.com\//.test(u)
+  ? "https://w.soundcloud.com/player/?url=" + encodeURIComponent(u) +
+    "&color=%23ff6b1a&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false&visual=false"
+  : "";
+
+let startMusic = () => {};
+if (!document.getElementById("phx-player")) {
+  const src = scSrc(SOUNDCLOUD);
+  const box = document.createElement("aside");
+  box.id = "phx-player";
+  box.setAttribute("aria-label", "Müzik çalar");
+  if (store.get("phx-player-min") === "1") box.classList.add("min");
+  box.innerHTML = `<div class="pl-bar">
+      <span class="pl-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3v10.6a4 4 0 1 0 2 3.4V7h4V3h-6Z"/></svg>Phoenix Radyo</span>
+      <button type="button" class="pl-toggle" aria-label="Küçült" title="Küçült"></button>
+    </div>
+    <div class="pl-body">${src
+      ? `<iframe id="phx-sc" src="${src}" title="SoundCloud oynatıcı" width="100%" height="166" scrolling="no" frameborder="no" allow="autoplay; encrypted-media"></iframe>`
+      : `<p class="pl-empty">SoundCloud bağlantısı eklenmedi. <code>site.js</code> içindeki <code>SOUNDCLOUD</code> satırına bağlantını yapıştır.</p>`}</div>`;
+  document.body.appendChild(box);
+  const t = box.querySelector(".pl-toggle");
+  const sync = () => { const min = box.classList.contains("min"); t.setAttribute("aria-label", min ? "Aç" : "Küçült"); t.title = min ? "Aç" : "Küçült"; };
+  sync();
+  box.querySelector(".pl-bar").addEventListener("click", () => { box.classList.toggle("min"); store.set("phx-player-min", box.classList.contains("min") ? "1" : "0"); sync(); });
+
+  if (src) {
+    // SoundCloud Widget API: giriş ekranından çalmayı başlatmak ve karışık çalma için
+    let widget = null, ready = false, wantPlay = false;
+    // karışık sıra: oturum başına bir kez karıştırılır (Fisher–Yates), sekme açık kaldıkça korunur
+    let order = null, pos = 0, begun = false;
+    const shuffle = n => { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const saveOrder = () => store.set("phx-order", JSON.stringify({ order, pos }), true);
+    const playAt = i => { widget.skip(order[i]); widget.play(); saveOrder(); };
+    const start = () => {
+      if (!ready) { wantPlay = true; return; }
+      if (!KARISIK) { widget.play(); return; }
+      begun = true;
+      widget.getSounds(list => {
+        const n = (list || []).length;
+        if (n < 2) { widget.play(); return; }
+        try { const o = JSON.parse(store.get("phx-order", true)); if (o && o.order.length === n) { order = o.order; pos = o.pos; } } catch (e) {}
+        if (!order) { order = shuffle(n); pos = 0; }
+        playAt(pos);
+      });
+    };
+    const nextShuffled = () => {
+      if (!order) return widget.next();
+      pos++;
+      if (pos >= order.length) { order = shuffle(order.length); pos = 0; } // liste bitince yeniden karıştır
+      playAt(pos);
+    };
+    const api = document.createElement("script");
+    api.src = "https://w.soundcloud.com/player/api.js";
+    api.onload = () => {
+      widget = window.SC.Widget(document.getElementById("phx-sc"));
+      widget.bind(window.SC.Widget.Events.READY, () => { ready = true; if (wantPlay) start(); });
+      // gömülmeye izin vermeyen bir parçada sıradakine geç
+      widget.bind(window.SC.Widget.Events.ERROR, () => nextShuffled());
+      // şarkı bitince sıradakine değil, karışık sıradaki sonrakine geç
+      widget.bind(window.SC.Widget.Events.FINISH, () => { if (KARISIK) nextShuffled(); });
+      // giriş ekranı kapalıyken ziyaretçi oynat'a bastığında da karışık sırayı başlat
+      widget.bind(window.SC.Widget.Events.PLAY, () => { if (KARISIK && !begun) start(); });
+    };
+    document.head.appendChild(api);
+    startMusic = start;
+  }
+}
+
+/* =========================================================
+   ARKA PLAN VİDEOSU — tek bir video katmanı: giriş ekranında tam ekran,
+   ana sayfada hero alanında, diğer sayfalarda duraklatılmış ve gizli.
+   Aynı iframe hiç yeniden yüklenmez; sadece yeri değişir, video kesilmez.
+   ========================================================= */
+const ytId = u => (String(u).match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/) || [])[1] || "";
+const LOCAL = /\.(mp4|webm)(\?.*)?$/i.test(ARKA_PLAN_VIDEO) ? ARKA_PLAN_VIDEO : "";
+const VID = LOCAL || ytId(ARKA_PLAN_VIDEO);
+let vidLayer = document.getElementById("phx-vid");
+const ytCmd = f => {
+  const v = vidLayer && vidLayer.querySelector("video");
+  if (v) { if (f === "playVideo") v.play().catch(() => {}); else v.pause(); return; }
+  const fr = vidLayer && vidLayer.querySelector("iframe");
+  if (fr) fr.contentWindow.postMessage(JSON.stringify({ event: "command", func: f, args: [] }), "*");
+};
+function placeVideo(mode) {
+  if (!VID) return;
+  const hero = document.querySelector(".hero");
+  mode = mode || (document.getElementById("phx-gate") && !document.getElementById("phx-gate").classList.contains("out") ? "gate" : hero ? "hero" : "off");
+  if (mode !== "off" && !vidLayer) {
+    vidLayer = document.createElement("div");
+    vidLayer.id = "phx-vid";
+    vidLayer.setAttribute("aria-hidden", "true");
+    if (LOCAL) {
+      vidLayer.innerHTML = `<video src="${LOCAL}" autoplay muted loop playsinline preload="auto" disablepictureinpicture></video>`;
+      document.body.prepend(vidLayer);
+      const v = vidLayer.querySelector("video");
+      v.muted = true;
+      v.addEventListener("playing", () => vidLayer.classList.add("playing"));
+      v.addEventListener("error", () => vidLayer.classList.remove("playing"));
+      v.play().catch(() => {});
+    } else {
+    const q = new URLSearchParams({ autoplay: 1, mute: 1, loop: 1, playlist: VID, controls: 0, disablekb: 1, playsinline: 1, rel: 0, iv_load_policy: 3, fs: 0, enablejsapi: 1, origin: location.origin });
+    vidLayer.innerHTML = `<iframe src="https://www.youtube.com/embed/${VID}?${q}" title="Arka plan videosu" tabindex="-1" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+    document.body.prepend(vidLayer);
+    // video gerçekten oynamaya başlayınca görünür olur; hata olursa fotoğraf kalır
+    const fr = vidLayer.querySelector("iframe");
+    fr.addEventListener("load", () => fr.contentWindow.postMessage(JSON.stringify({ event: "listening", id: "phx-vid" }), "*"));
+    addEventListener("message", e => {
+      if (!/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(e.origin) || e.source !== fr.contentWindow) return;
+      let d; try { d = JSON.parse(e.data); } catch (_) { return; }
+      const st = d.event === "onStateChange" ? d.info : d.info && d.info.playerState;
+      if (st === 1) vidLayer.classList.add("playing");
+      if (d.event === "onError") vidLayer.classList.remove("playing");
+    });
+    }
+  }
+  if (!vidLayer) return;
+  vidLayer.dataset.mode = mode;
+  if (mode === "hero") {
+    vidLayer.style.top = hero.getBoundingClientRect().top + scrollY + "px";
+    vidLayer.style.height = hero.offsetHeight + "px";
+    document.documentElement.classList.add("has-vid");
+  }
+  if (mode === "off") ytCmd("pauseVideo"); else ytCmd("playVideo");
+}
+addEventListener("resize", () => placeVideo());
+
+if (!document.getElementById("phx-gate") && GIRIS_EKRANI && store.get("phx-entered", true) !== "1") {
+      const gate = document.createElement("div");
+      gate.id = "phx-gate";
+      gate.innerHTML = `<button type="button" aria-label="Siteye gir">
+          <img src="images/logo.png" alt="" onerror="this.remove()">
+          <strong>PHOENIX GROUP</strong>
+          <span>Girmek için tıkla</span></button>`;
+      document.body.appendChild(gate);
+      document.documentElement.classList.add("gated");
+      gate.addEventListener("click", () => {
+        startMusic();
+        store.set("phx-entered", "1", true);
+        gate.classList.add("out");
+        document.documentElement.classList.remove("gated");
+        placeVideo();
+        setTimeout(() => gate.remove(), 600);
+      }, { once: true });
+}
+placeVideo();
+
+/* =========================================================
+   SAYFA GEÇİŞİ — site içi bağlantılarda sayfayı yeniden yüklemek yerine
+   sadece içeriği değiştirir; böylece müzik kesilmez.
+   Dosyayı çift tıklayıp açınca (file://) tarayıcı buna izin vermez,
+   o zaman normal geçiş yapılır.
+   ========================================================= */
+if (location.protocol !== "file:" && window.fetch && window.DOMParser && history.pushState) {
+  const sameSite = a => a.origin === location.origin && /(\.html|\/)$/i.test(a.pathname);
+  async function go(url, push) {
+    let html;
+    try { const r = await fetch(url); if (!r.ok) throw 0; html = await r.text(); }
+    catch (e) { location.href = url; return; }
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    document.title = doc.title;
+    const player = document.getElementById("phx-player");
+    const keep = el => el === player || el.id === "phx-gate" || el.id === "phx-vid";
+    [...document.body.children].forEach(el => { if (!keep(el)) el.remove(); });
+    [...doc.body.children].forEach(el => { if (el.tagName !== "SCRIPT") document.body.insertBefore(document.adoptNode(el), player); });
+    if (push) history.pushState({}, "", url);
+    chrome();
+    document.documentElement.classList.remove("has-vid");
+    placeVideo();
+    const hash = new URL(url, location.href).hash;
+    const target = hash && document.getElementById(decodeURIComponent(hash.slice(1)));
+    target ? target.scrollIntoView() : window.scrollTo(0, 0);
+  }
+  document.addEventListener("click", e => {
+    const a = e.target.closest("a[href]");
+    if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if ((a.target && a.target !== "_self") || a.hasAttribute("download") || !sameSite(a)) return;
+    if (a.pathname === location.pathname && a.hash) return;
+    e.preventDefault();
+    go(a.href, true);
+  });
+  window.addEventListener("popstate", () => go(location.href, false));
+}
+}
