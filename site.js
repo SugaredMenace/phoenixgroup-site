@@ -1,7 +1,8 @@
 /* =========================================================
    PHOENIX GROUP — ortak menü ve alt bilgi
    Menüye sayfa eklemek/çıkarmak için sadece NAV listesini düzenle.
-   { grp: "Başlık" } satırı açılır menüde ara başlık olur.
+   Ana başlığa tıklamak o sayfaya gider; alt menü fareyle üzerine gelince açılır.
+   Alt menüde "sub" içeren öğeler (örn. Campaign grupları) oka tıklayınca açılıp kapanır.
    ========================================================= */
 {
 const DISCORD = "https://discord.gg/E3cv2ky9TG";
@@ -20,21 +21,23 @@ const NAV = [
     { t: "Sinyal ve Renkler", h: "egitim-sinyal-ve-renkler.html" }
   ]},
   { t: "Campaign'ler", h: "campaignler.html", sub: [
-    { grp: "2035", h: "campaign-2035.html" },
-    { t: "Operation East Wind", h: "campaign-2035-east-wind.html" },
-    { grp: "1970-1990 Spetsnaz", h: "campaign-spetsnaz.html" },
-    { t: "Operation Entry", h: "campaign-spetsnaz-entry.html" },
-    { t: "Operation Strike Hidden in Deep", h: "campaign-spetsnaz-strike-hidden-in-deep.html" },
-    { grp: "1990-2007 USMC", h: "campaign-usmc.html" },
-    { t: "Operation Desert Storm", h: "campaign-usmc-desert-storm.html" },
-    { t: "Operation Anaconda", h: "campaign-usmc-anaconda.html" },
-    { t: "Operation Free Sahrani", h: "campaign-usmc-free-sahrani.html" },
-    { grp: "Diğer" },
+    { t: "2035", h: "campaign-2035.html", sub: [
+      { t: "Operation East Wind", h: "campaign-2035-east-wind.html" }
+    ]},
+    { t: "1970-1990 Spetsnaz", h: "campaign-spetsnaz.html", sub: [
+      { t: "Operation Entry", h: "campaign-spetsnaz-entry.html" },
+      { t: "Operation Strike Hidden in Deep", h: "campaign-spetsnaz-strike-hidden-in-deep.html" }
+    ]},
+    { t: "1990-2007 USMC", h: "campaign-usmc.html", sub: [
+      { t: "Operation Desert Storm", h: "campaign-usmc-desert-storm.html" },
+      { t: "Operation Anaconda", h: "campaign-usmc-anaconda.html" },
+      { t: "Operation Free Sahrani", h: "campaign-usmc-free-sahrani.html" }
+    ]},
     { t: "WW2", h: "campaign-ww2.html" },
-    { grp: "PMC", h: "campaign-pmc.html" },
-    { t: "Operation Sombre", h: "campaign-pmc-sombre.html" },
-    { t: "Operatörler (PMC)", h: "campaign-pmc-operatorler.html" },
-    { grp: "Finlandiya" },
+    { t: "PMC", h: "campaign-pmc.html", sub: [
+      { t: "Operation Sombre", h: "campaign-pmc-sombre.html" },
+      { t: "Operatörler (PMC)", h: "campaign-pmc-operatorler.html" }
+    ]},
     { t: "Finnish Coastal Jaegers", h: "campaign-finnish-coastal-jaegers.html" }
   ]},
   { t: "Araçlar ve Lojistik", h: "araclar-ve-lojistik.html", sub: [
@@ -52,14 +55,19 @@ window.PHX_NAV = NAV;
 let here = "";
 const isHere = h => h.toLowerCase() === here;
 
+const cur = h => isHere(h) ? ' aria-current="page"' : "";
+const inTree = n => isHere(n.h) || (n.sub || []).some(inTree);
+const subItem = n => {
+  if (!n.sub) return `<li><a href="${n.h}"${cur(n.h)}>${n.t}</a></li>`;
+  const open = inTree(n);
+  return `<li class="kids${open ? " open" : ""}"><div class="row"><a href="${n.h}"${cur(n.h)}>${n.t}</a>
+    <button type="button" class="kid-toggle" aria-expanded="${open}" aria-label="${n.t} alt sayfaları"></button></div>
+    <ul>${n.sub.map(subItem).join("")}</ul></li>`;
+};
 const item = n => {
-  if (!n.sub) return `<li class="${isHere(n.h) ? "on" : ""}"><a href="${n.h}"${isHere(n.h) ? ' aria-current="page"' : ""}>${n.t}</a></li>`;
-  const on = isHere(n.h) || n.sub.some(s => s.h && isHere(s.h));
-  const subs = n.sub.map(s => s.grp
-    ? (s.h ? `<li class="grp"><a href="${s.h}"${isHere(s.h) ? ' aria-current="page"' : ""}>${s.grp}</a></li>` : `<li class="grp">${s.grp}</li>`)
-    : `<li><a href="${s.h}"${isHere(s.h) ? ' aria-current="page"' : ""}>${s.t}</a></li>`).join("");
-  return `<li class="${on ? "on" : ""}"><button type="button" aria-expanded="false">${n.t}</button>
-    <ul class="sub"><li><a href="${n.h}"${isHere(n.h) ? ' aria-current="page"' : ""}><strong>Tümü — ${n.t}</strong></a></li>${subs}</ul></li>`;
+  if (!n.sub) return `<li class="${isHere(n.h) ? "on" : ""}"><a href="${n.h}"${cur(n.h)}>${n.t}</a></li>`;
+  return `<li class="has-sub${inTree(n) ? " on" : ""}"><a href="${n.h}"${cur(n.h)}>${n.t}</a><button type="button" class="caret" aria-expanded="false" aria-label="${n.t} menüsünü aç"></button>
+    <ul class="sub">${n.sub.map(subItem).join("")}</ul></li>`;
 };
 
 function chrome() {
@@ -72,10 +80,17 @@ if (header) {
     <button class="burger" type="button" aria-label="Menüyü aç"><span></span></button>
     <ul class="menu">${NAV.map(item).join("")}</ul></div>`;
   header.querySelector(".burger").addEventListener("click", () => header.classList.toggle("show"));
-  header.querySelectorAll(".menu > li > button").forEach(b => b.addEventListener("click", () => {
+  // ok düğmesi: dokunmatik ekranlarda ve klavyede alt menüyü açıp kapatır (masaüstünde hover zaten açar)
+  header.querySelectorAll(".menu > li > .caret").forEach(b => b.addEventListener("click", () => {
     const li = b.parentElement, open = !li.classList.contains("open");
-    header.querySelectorAll(".menu > li.open").forEach(x => { x.classList.remove("open"); x.firstElementChild.setAttribute("aria-expanded", "false"); });
+    header.querySelectorAll(".menu > li.open").forEach(x => { x.classList.remove("open"); x.querySelector(".caret").setAttribute("aria-expanded", "false"); });
     if (open) { li.classList.add("open"); b.setAttribute("aria-expanded", "true"); }
+  }));
+  // Campaign grupları: oka tıklayınca alt operasyonlar açılır/kapanır
+  header.querySelectorAll(".kid-toggle").forEach(b => b.addEventListener("click", e => {
+    e.stopPropagation();
+    const li = b.closest("li.kids"), open = li.classList.toggle("open");
+    b.setAttribute("aria-expanded", open);
   }));
 }
 
@@ -126,7 +141,8 @@ if (!document.getElementById("phx-player")) {
   const box = document.createElement("aside");
   box.id = "phx-player";
   box.setAttribute("aria-label", "Müzik çalar");
-  if (store.get("phx-player-min") === "1") box.classList.add("min");
+  const minPref = store.get("phx-player-min");
+  if (minPref === "1" || (minPref === null && innerWidth < 700)) box.classList.add("min"); // telefonda varsayılan küçük
   box.innerHTML = `<div class="pl-bar">
       <span class="pl-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3v10.6a4 4 0 1 0 2 3.4V7h4V3h-6Z"/></svg>Phoenix Radyo</span>
       <button type="button" class="pl-toggle" aria-label="Küçült" title="Küçült"></button>

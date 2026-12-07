@@ -38,9 +38,13 @@ p{margin:0 0 1em;max-width:70ch}
 .brand img{width:40px;height:40px;object-fit:contain}
 .menu{display:flex;gap:2px;margin-left:auto;list-style:none;padding:0;margin-block:0}
 .menu>li{position:relative}
-.menu>li>a,.menu>li>button{display:flex;align-items:center;gap:4px;height:44px;padding:0 12px;border:0;background:none;color:var(--ink);font:500 15px var(--body);text-decoration:none;border-radius:6px;cursor:pointer}
-.menu>li>a:hover,.menu>li>button:hover,.menu>li.on>a,.menu>li.on>button{color:var(--or)}
-.menu button::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-2px);margin-left:4px}
+.menu>li>a{display:flex;align-items:center;height:44px;padding:0 12px;white-space:nowrap;color:var(--ink);font:500 15px var(--body);text-decoration:none;border-radius:6px}
+.menu>li.has-sub{display:flex;align-items:center}
+.menu>li.has-sub>a{padding-right:2px}
+.menu .caret{width:26px;height:44px;padding:0;border:0;background:none;color:var(--ink);cursor:pointer;display:grid;place-items:center;border-radius:6px}
+.menu>li>a:hover,.menu>li:hover>.caret,.menu>li.on>a,.menu>li.on>.caret{color:var(--or)}
+.menu .caret::after,.sub .kid-toggle::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-2px);transition:transform .2s}
+.menu>li.open>.caret::after{transform:rotate(-135deg) translateY(-1px)}
 .sub{display:none;position:absolute;top:100%;left:0;min-width:250px;max-height:70vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px;list-style:none;margin:0;box-shadow:0 18px 40px rgba(0,0,0,.5)}
 .menu>li:hover>.sub,.menu>li:focus-within>.sub,.menu>li.open>.sub{display:block}
 .sub a{display:block;padding:8px 12px;color:var(--ink);text-decoration:none;border-radius:5px;font-size:15px}
@@ -50,12 +54,15 @@ p{margin:0 0 1em;max-width:70ch}
 .burger span,.burger span::before,.burger span::after{display:block;width:20px;height:2px;background:currentColor;margin:auto;position:relative}
 .burger span::before,.burger span::after{content:"";position:absolute;left:0}
 .burger span::before{top:-6px}.burger span::after{top:6px}
-@media(max-width:960px){
+@media(max-width:1120px){
   .burger{display:block}
   .menu{display:none;position:absolute;top:68px;left:0;right:0;flex-direction:column;background:var(--bg);border-bottom:1px solid var(--line);padding:8px max(5vw,16px) 16px;max-height:calc(100vh - 68px);overflow:auto}
   .top.show .menu{display:flex}
+  .menu>li.has-sub{flex-wrap:wrap}
+  .menu>li.has-sub>a{flex:1}
+  .menu .caret{width:44px}
   .menu>li:hover>.sub{display:none}
-  .menu>li.open>.sub{display:block}
+  .menu>li.open>.sub{display:block;flex-basis:100%}
   .sub{position:static;box-shadow:none;border:0;background:var(--panel);max-height:none}
 }
 
@@ -154,3 +161,22 @@ html.gated{overflow:hidden}
 #phx-vid[data-mode="off"]{opacity:0;visibility:hidden}
 html.has-vid .hero{background:linear-gradient(180deg,rgba(11,11,12,.45),rgba(11,11,12,.25) 40%,var(--bg) 97%);z-index:1}
 html.has-vid .hero h1,html.has-vid .hero p{text-shadow:0 2px 18px rgba(0,0,0,.85),0 0 2px rgba(0,0,0,.6)}
+
+/* ---------- Menü: açılır kapanır Campaign grupları ---------- */
+.sub li.kids>.row{display:flex;align-items:center;gap:2px}
+.sub li.kids>.row>a{flex:1}
+.sub .kid-toggle{flex:none;width:32px;height:32px;border:0;border-radius:5px;background:none;color:var(--muted);cursor:pointer;display:grid;place-items:center}
+.sub .kid-toggle:hover{background:var(--panel2);color:var(--or)}
+.sub li.kids.open>.row>.kid-toggle::after{transform:rotate(-135deg) translateY(-1px)}
+.sub li.kids>ul{display:none;list-style:none;margin:0 0 4px 14px;padding:0 0 0 8px;border-left:1px solid var(--line)}
+.sub li.kids.open>ul{display:block}
+.sub li.kids>ul a{font-size:14px;padding:6px 10px}
+
+/* ---------- Fotoğraf + isim kartları (operatörler vb.) ---------- */
+.gs-cards{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(14px,2vw,28px)}
+.gs-card{width:clamp(120px,17%,190px);display:flex;flex-direction:column;gap:6px}
+.gs-card p{margin:0;font-size:14px}
+@media(max-width:600px){.gs-card{width:calc(50% - 8px)}}
+
+/* telefonda menü açıkken müzik kutusu menünün önüne geçmesin (müzik çalmaya devam eder) */
+.top.show ~ #phx-player{visibility:hidden;pointer-events:none}
