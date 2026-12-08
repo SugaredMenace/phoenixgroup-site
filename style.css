@@ -393,3 +393,13 @@ html.lb-open{overflow:hidden}
 .sheet-embed figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:10px 14px;font-size:13px;color:var(--muted)}
 .sheet-embed figcaption span{font:500 12px var(--mono);letter-spacing:.12em;text-transform:uppercase}
 .sheet-embed figcaption a{font-weight:600;text-decoration:none}
+
+/* ---------- Medya: genel galeri + ortak operasyon bölümü ---------- */
+.media-sec+.media-sec{margin-top:64px}
+.media-joint{position:relative;padding:28px;background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--or)}
+.media-joint::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(135deg,transparent 0 22px,rgba(255,107,26,.035) 22px 44px)}
+.joint-head{display:flex;align-items:center;gap:16px;margin-bottom:20px}
+.joint-head::after{content:"";flex:1;height:1px;background:var(--line)}
+.ss-grid-joint{grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));position:relative;z-index:1}
+.media-joint .ss-item{border-color:#3a3a40}
+@media(max-width:600px){.media-joint{padding:16px}}

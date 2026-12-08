@@ -48,7 +48,8 @@ const NAV = [
   { t: "Operatörler", h: "operatorler.html", sub:
     ["Sugar","Hades","Skif","Belali","Maekan","Sanitater","Rommel","Marty","Nova","Oliver","Tubedis","Snake","Dream"]
       .map(n => ({ t: n, h: "operator-" + n.toLowerCase() + ".html" }))
-  }
+  },
+  { t: "Medya", h: "medya.html" }
 ];
 window.PHX_NAV = NAV;
 
@@ -470,7 +471,8 @@ function lbShow(i) {
   lb.classList.toggle("single", lbList.length < 2);
 }
 function lbOpen(img) {
-  lbList = [...document.querySelectorAll("img.zoomable")].filter(x => x.offsetParent);
+  // aynı galeri bölümündeki fotoğraflar arasında gez (Medya: genel / ortak operasyon ayrı)
+  lbList = [...(img.closest("[data-gallery]") || document).querySelectorAll("img.zoomable")].filter(x => x.offsetParent);
   if (!lb) {
     lb = document.createElement("div");
     lb.id = "phx-lb";
