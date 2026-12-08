@@ -108,8 +108,8 @@ if (footer && here !== "index.html") {
   footer.innerHTML = `<div class="wrap">
     <a class="home-btn" href="index.html"><span aria-hidden="true">←</span> Ana sayfaya dön</a>
     <details class="disc">
-      <summary>Bilgilendirme · Disclaimer</summary>
-      <div class="disc-panel"><div>${TR_TXT}</div><div>${EN_TXT}</div></div>
+      <summary>Bilgilendirme · <span lang="en">Disclaimer</span></summary>
+      <div class="disc-panel"><div>${TR_TXT}</div><div lang="en">${EN_TXT}</div></div>
     </details>
     <span class="slim-links"><span class="slim-brand">PHOENIX GROUP</span> ${LINKS}</span>
   </div>`;
@@ -152,67 +152,178 @@ const store = { get: (k, s) => { try { return (s ? sessionStorage : localStorage
                 set: (k, v, s) => { try { (s ? sessionStorage : localStorage).setItem(k, v); } catch (e) {} } };
 const scSrc = u => /^https:\/\/(on\.|m\.|api\.)?soundcloud\.com\//.test(u)
   ? "https://w.soundcloud.com/player/?url=" + encodeURIComponent(u) +
-    "&color=%23ff6b1a&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false&visual=false"
+    "&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false&visual=false"
   : "";
 
 let startMusic = () => {};
+/* Ekolayzer hapı: küçükken zıplayan çubuklar + "Phoenix Radyo"; tıklayınca panel açılır.
+   SoundCloud oynatıcısı görünmez şekilde arka planda çalar; sanatçı adı ve SoundCloud
+   bağlantısı panelde her zaman görünür (SoundCloud'un atıf şartı). */
+const ICON = {
+  play: '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5l9 5.5-9 5.5z" fill="currentColor"/></svg>',
+  pause: '<svg viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="1" width="3.5" height="12" fill="currentColor"/><rect x="8.5" y="1" width="3.5" height="12" fill="currentColor"/></svg>',
+  prev: '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M12 2L5 7l7 5z" fill="currentColor"/><rect x="2" y="2" width="2" height="10" fill="currentColor"/></svg>',
+  next: '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l7 5-7 5z" fill="currentColor"/><rect x="10" y="2" width="2" height="10" fill="currentColor"/></svg>',
+  vol: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor"/><path d="M11 5.5a3.5 3.5 0 010 5M12.8 3.5a6 6 0 010 9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>',
+  mute: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor"/><path d="M11 6l4 4M15 6l-4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>'
+};
+const BARS = n => `<span class="eqp-bars" aria-hidden="true">${"<i></i>".repeat(n)}</span>`;
+const fmt = ms => { const s = Math.max(0, Math.floor((ms || 0) / 1000)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+const escH = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
 if (!document.getElementById("phx-player")) {
   const src = scSrc(SOUNDCLOUD);
   const box = document.createElement("aside");
   box.id = "phx-player";
+  box.className = "eqp";
   box.setAttribute("aria-label", "Müzik çalar");
-  const minPref = store.get("phx-player-min");
-  if (minPref === "1" || (minPref === null && innerWidth < 700)) box.classList.add("min"); // telefonda varsayılan küçük
-  box.innerHTML = `<div class="pl-bar">
-      <span class="pl-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3v10.6a4 4 0 1 0 2 3.4V7h4V3h-6Z"/></svg>Phoenix Radyo</span>
-      <button type="button" class="pl-toggle" aria-label="Küçült" title="Küçült"></button>
+  box.innerHTML = `
+    <div class="eqp-panel" id="eqp-panel" role="region" aria-label="Phoenix Radyo">
+      ${src ? `
+      <div class="eqp-head">
+        <img class="eqp-art" src="images/logo.png" alt="">
+        <div class="eqp-meta"><div class="eqp-title">Phoenix Radyo</div><div class="eqp-artist">Yükleniyor…</div></div>
+      </div>
+      <div class="eqp-prog"><span class="eqp-t0">0:00</span><div class="eqp-track" role="slider" tabindex="0" aria-label="Şarkıda ilerle" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="eqp-fill"></div></div><span class="eqp-t1">0:00</span></div>
+      <div class="eqp-ctrl">
+        <button type="button" class="eqp-btn" data-act="prev" aria-label="Önceki şarkı">${ICON.prev}</button>
+        <button type="button" class="eqp-btn eqp-main" data-act="toggle" aria-label="Oynat">${ICON.play}</button>
+        <button type="button" class="eqp-btn" data-act="next" aria-label="Sonraki şarkı">${ICON.next}</button>
+      </div>
+      <div class="eqp-vol">
+        <button type="button" class="eqp-mute" data-act="mute" aria-label="Sesi kapat">${ICON.vol}</button>
+        <input type="range" class="eqp-range" min="0" max="100" step="1" value="70" aria-label="Ses düzeyi">
+        <span class="eqp-volv">70</span>
+      </div>
+      <ol class="eqp-list" aria-label="Çalma listesi"></ol>
+      <iframe id="phx-sc" src="${src}" title="SoundCloud oynatıcı" tabindex="-1" aria-hidden="true" allow="autoplay; encrypted-media"></iframe>`
+      : `<p class="eqp-empty">SoundCloud bağlantısı eklenmedi. <code>site.js</code> içindeki <code>SOUNDCLOUD</code> satırına bağlantını yapıştır.</p>`}
     </div>
-    <div class="pl-body">${src
-      ? `<iframe id="phx-sc" src="${src}" title="SoundCloud oynatıcı" width="100%" height="166" scrolling="no" frameborder="no" allow="autoplay; encrypted-media"></iframe>`
-      : `<p class="pl-empty">SoundCloud bağlantısı eklenmedi. <code>site.js</code> içindeki <code>SOUNDCLOUD</code> satırına bağlantını yapıştır.</p>`}</div>`;
+    <button type="button" class="eqp-pill" aria-expanded="false" aria-controls="eqp-panel">${BARS(5)}<span>Phoenix Radyo</span></button>`;
   document.body.appendChild(box);
-  const t = box.querySelector(".pl-toggle");
-  const sync = () => { const min = box.classList.contains("min"); t.setAttribute("aria-label", min ? "Aç" : "Küçült"); t.title = min ? "Aç" : "Küçült"; };
-  sync();
-  box.querySelector(".pl-bar").addEventListener("click", () => { box.classList.toggle("min"); store.set("phx-player-min", box.classList.contains("min") ? "1" : "0"); sync(); });
+  const pill = box.querySelector(".eqp-pill");
+  const setOpen = open => { box.classList.toggle("open", open); pill.setAttribute("aria-expanded", open); store.set("phx-player-open", open ? "1" : "0"); };
+  setOpen(store.get("phx-player-open") === "1");
+  pill.addEventListener("click", () => setOpen(!box.classList.contains("open")));
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && box.classList.contains("open") && box.contains(document.activeElement)) { setOpen(false); pill.focus(); } });
 
   if (src) {
-    // SoundCloud Widget API: giriş ekranından çalmayı başlatmak ve karışık çalma için
-    let widget = null, ready = false, wantPlay = false;
+    const $ = q => box.querySelector(q);
+    let widget = null, ready = false, wantPlay = false, sounds = [], cur = -1, dur = 0, playing = false;
     // karışık sıra: oturum başına bir kez karıştırılır (Fisher–Yates), sekme açık kaldıkça korunur
     let order = null, pos = 0, begun = false;
     const shuffle = n => { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
     const saveOrder = () => store.set("phx-order", JSON.stringify({ order, pos }), true);
+    const ensureOrder = n => {
+      if (order && order.length === n) return;
+      try { const o = JSON.parse(store.get("phx-order", true)); if (o && o.order.length === n) { order = o.order; pos = o.pos; return; } } catch (e) {}
+      order = KARISIK ? shuffle(n) : [...Array(n).keys()]; pos = 0;
+    };
     const playAt = i => { widget.skip(order[i]); widget.play(); saveOrder(); };
     const start = () => {
       if (!ready) { wantPlay = true; return; }
-      if (!KARISIK) { widget.play(); return; }
       begun = true;
       widget.getSounds(list => {
         const n = (list || []).length;
         if (n < 2) { widget.play(); return; }
-        try { const o = JSON.parse(store.get("phx-order", true)); if (o && o.order.length === n) { order = o.order; pos = o.pos; } } catch (e) {}
-        if (!order) { order = shuffle(n); pos = 0; }
-        playAt(pos);
+        ensureOrder(n); playAt(pos);
       });
     };
-    const nextShuffled = () => {
-      if (!order) return widget.next();
-      pos++;
-      if (pos >= order.length) { order = shuffle(order.length); pos = 0; } // liste bitince yeniden karıştır
+    const step = d => {
+      if (!order) return d > 0 ? widget.next() : widget.prev();
+      pos += d;
+      if (pos >= order.length) { order = KARISIK ? shuffle(order.length) : order; pos = 0; } // liste bitince yeniden karıştır
+      if (pos < 0) pos = order.length - 1;
       playAt(pos);
     };
+
+    // --- arayüz ---
+    const art = s => (s && (s.artwork_url || (s.user && s.user.avatar_url)) || "images/logo.png").replace("-large.", "-t300x300.");
+    const renderList = () => {
+      $(".eqp-list").innerHTML = sounds.map((s, i) => `<li><button type="button" data-i="${i}" class="${i === cur ? "on" : ""}" ${i === cur ? 'aria-current="true"' : ""}>
+        <span class="eqp-n">${i === cur ? BARS(3) : String(i + 1).padStart(2, "0")}</span>
+        <span class="eqp-lt">${escH(s.title || "Parça " + (i + 1))}<small>${escH(s.user ? s.user.username : "")}</small></span></button></li>`).join("");
+    };
+    const renderHead = () => {
+      const s = sounds[cur];
+      if (!s) return;
+      $(".eqp-art").src = art(s);
+      $(".eqp-title").textContent = s.title || "Parça " + (cur + 1);
+      $(".eqp-artist").innerHTML = `${escH(s.user ? s.user.username : "")}${s.permalink_url ? ` · <a href="${escH(s.permalink_url)}" target="_blank" rel="noopener">SoundCloud ↗</a>` : ""}`;
+      dur = s.duration || dur;
+      $(".eqp-t1").textContent = fmt(dur);
+    };
+    const setPlaying = on => {
+      playing = on;
+      box.classList.toggle("playing", on);
+      const b = $(".eqp-main");
+      b.innerHTML = on ? ICON.pause : ICON.play;
+      b.setAttribute("aria-label", on ? "Duraklat" : "Oynat");
+    };
+    const refresh = () => widget.getCurrentSoundIndex(i => {
+      cur = i;
+      widget.getSounds(list => { if (list && list.length) sounds = list; renderHead(); renderList(); });
+      widget.getDuration(d => { dur = d; $(".eqp-t1").textContent = fmt(d); });
+    });
+    const setVol = (v, save = true) => {
+      v = Math.max(0, Math.min(100, Math.round(v)));
+      $(".eqp-range").value = v;
+      $(".eqp-range").style.setProperty("--v", v + "%");
+      $(".eqp-volv").textContent = v;
+      const m = $(".eqp-mute");
+      m.innerHTML = v === 0 ? ICON.mute : ICON.vol;
+      m.setAttribute("aria-label", v === 0 ? "Sesi aç" : "Sesi kapat");
+      if (widget && ready) widget.setVolume(v);
+      if (save) store.set("phx-vol", String(v));
+    };
+    let lastVol = +(store.get("phx-vol") || 70) || 70;
+    setVol(+(store.get("phx-vol") ?? 70), false);
+
+    box.addEventListener("click", e => {
+      const b = e.target.closest("[data-act], .eqp-list button");
+      if (!b || !widget || !ready) { if (b) wantPlay = true; return; }
+      if (b.dataset.i != null) { // listeden seçim
+        const i = +b.dataset.i; begun = true; ensureOrder(sounds.length);
+        pos = Math.max(0, order.indexOf(i)); playAt(pos); return;
+      }
+      const act = b.dataset.act;
+      if (act === "toggle") { if (!begun) start(); else widget.toggle(); }
+      else if (act === "next") { begun = true; ensureOrder(sounds.length || 1); step(1); }
+      else if (act === "prev") { begun = true; ensureOrder(sounds.length || 1); step(-1); }
+      else if (act === "mute") { const v = +$(".eqp-range").value; if (v > 0) { lastVol = v; setVol(0); } else setVol(lastVol || 70); }
+    });
+    $(".eqp-range").addEventListener("input", e => setVol(+e.target.value));
+    const seek = ratio => { if (widget && dur) widget.seekTo(Math.max(0, Math.min(1, ratio)) * dur); };
+    const track = $(".eqp-track");
+    track.addEventListener("click", e => { const r = track.getBoundingClientRect(); seek((e.clientX - r.left) / r.width); });
+    track.addEventListener("keydown", e => {
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      e.preventDefault();
+      widget.getPosition(p => widget.seekTo(Math.max(0, p + (e.key === "ArrowRight" ? 5000 : -5000))));
+    });
+
     const api = document.createElement("script");
     api.src = "https://w.soundcloud.com/player/api.js";
     api.onload = () => {
+      const E = window.SC.Widget.Events;
       widget = window.SC.Widget(document.getElementById("phx-sc"));
-      widget.bind(window.SC.Widget.Events.READY, () => { ready = true; if (wantPlay) start(); });
+      widget.bind(E.READY, () => {
+        ready = true;
+        setVol(+$(".eqp-range").value, false);
+        widget.getSounds(list => { sounds = list || []; cur = 0; renderList(); renderHead(); });
+        if (wantPlay) start();
+      });
+      widget.bind(E.PLAY, () => { setPlaying(true); refresh(); if (!begun) start(); });
+      widget.bind(E.PAUSE, () => setPlaying(false));
+      widget.bind(E.PLAY_PROGRESS, d => {
+        $(".eqp-fill").style.width = (d.relativePosition * 100).toFixed(2) + "%";
+        track.setAttribute("aria-valuenow", Math.round(d.relativePosition * 100));
+        $(".eqp-t0").textContent = fmt(d.currentPosition);
+      });
       // gömülmeye izin vermeyen bir parçada sıradakine geç
-      widget.bind(window.SC.Widget.Events.ERROR, () => nextShuffled());
-      // şarkı bitince sıradakine değil, karışık sıradaki sonrakine geç
-      widget.bind(window.SC.Widget.Events.FINISH, () => { if (KARISIK) nextShuffled(); });
-      // giriş ekranı kapalıyken ziyaretçi oynat'a bastığında da karışık sırayı başlat
-      widget.bind(window.SC.Widget.Events.PLAY, () => { if (KARISIK && !begun) start(); });
+      widget.bind(E.ERROR, () => step(1));
+      // şarkı bitince karışık sıradaki sonrakine geç
+      widget.bind(E.FINISH, () => { setPlaying(false); step(1); });
     };
     document.head.appendChild(api);
     startMusic = start;
@@ -351,7 +462,7 @@ function lbShow(i) {
   lbIdx = (i + lbList.length) % lbList.length;
   const src = lbList[lbIdx];
   const im = lb.querySelector(".lb-img");
-  im.src = src.currentSrc || src.src;
+  im.src = src.dataset.full || src.currentSrc || src.src; // galeride küçük önizleme yerine tam boy
   im.alt = src.alt || "";
   const cap = src.closest("figure") && src.closest("figure").querySelector("figcaption");
   lb.querySelector(".lb-cap").textContent = cap ? cap.textContent : (src.alt || "");

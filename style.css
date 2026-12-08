@@ -120,24 +120,67 @@ h2.ta-center,h3.ta-center,h4.ta-center{text-align:center}
   .gs-empty{display:none}
 }
 
-/* ---------- SoundCloud oynatıcı (sol alt) ---------- */
-#phx-player{position:fixed;left:16px;bottom:16px;z-index:60;width:min(340px,calc(100vw - 32px));background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 40px rgba(0,0,0,.55);overflow:hidden}
-#phx-player .pl-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px 8px 14px;cursor:pointer;user-select:none}
-#phx-player .pl-title{display:flex;align-items:center;gap:8px;font:600 14px var(--body)}
-#phx-player .pl-title svg{width:18px;height:18px;color:var(--or)}
-#phx-player .pl-toggle{width:32px;height:32px;border:0;border-radius:6px;background:none;color:var(--muted);cursor:pointer;display:grid;place-items:center}
-#phx-player .pl-toggle::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
-#phx-player .pl-toggle:hover{color:var(--or);background:var(--panel2)}
-#phx-player .pl-body{padding:0 8px 8px}
-#phx-player iframe{display:block;width:100%;height:166px;border:0;border-radius:8px;background:#fff}
-#phx-player .pl-empty{margin:0;padding:6px 6px 8px;font-size:13px;color:var(--muted)}
-/* küçültülünce iframe DOM'da kalır (müzik durmaz), sadece görünmez olur */
-#phx-player.min{width:auto}
-#phx-player.min .pl-body{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0}
-#phx-player.min .pl-toggle::after{transform:translateY(2px) rotate(-135deg)}
+/* ---------- Müzik oynatıcı: ekolayzer hapı (sol alt) ---------- */
+#phx-player{position:fixed;left:16px;bottom:16px;z-index:60;display:flex;flex-direction:column;align-items:flex-start;gap:10px;font-family:var(--body)}
+.eqp-pill{display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 18px 0 16px;border:1px solid var(--line);border-radius:22px;background:var(--panel);color:var(--ink);font:600 14px var(--body);cursor:pointer;box-shadow:0 10px 28px rgba(0,0,0,.5)}
+.eqp-pill:hover,.eqp.open .eqp-pill{border-color:var(--or)}
+.eqp-bars{display:inline-flex;align-items:flex-end;gap:3px;height:18px}
+.eqp-bars i{width:3px;height:100%;background:var(--or);transform-origin:bottom;transform:scaleY(.25);transition:transform .3s}
+.eqp.playing .eqp-bars i{animation:eqp 1s ease-in-out infinite}
+/* her çubuk farklı gecikme ve hızla: aynı anda inip kalkmasınlar (animation kısaltmasından SONRA ve daha özel seçiciyle) */
+.eqp.playing .eqp-bars i:nth-child(1){animation-duration:.9s;animation-delay:0s}
+.eqp.playing .eqp-bars i:nth-child(2){animation-duration:1.15s;animation-delay:-.45s}
+.eqp.playing .eqp-bars i:nth-child(3){animation-duration:.8s;animation-delay:-.2s}
+.eqp.playing .eqp-bars i:nth-child(4){animation-duration:1.3s;animation-delay:-.7s}
+.eqp.playing .eqp-bars i:nth-child(5){animation-duration:1s;animation-delay:-.35s}
+@keyframes eqp{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+@media(prefers-reduced-motion:reduce){.eqp.playing .eqp-bars i{animation:none;transform:scaleY(.7)}}
+/* panel: kapalıyken görünmez ama DOM'da kalır (SoundCloud çalmaya devam eder) */
+.eqp-panel{width:min(340px,calc(100vw - 32px));background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 44px rgba(0,0,0,.6);overflow:hidden;transform-origin:bottom left;transition:opacity .2s,transform .2s}
+.eqp:not(.open) .eqp-panel{position:absolute;bottom:0;left:0;opacity:0;transform:scale(.96) translateY(8px);pointer-events:none;visibility:hidden}
+.eqp-head{display:flex;align-items:center;gap:12px;padding:14px 14px 10px}
+.eqp-art{width:56px;height:56px;border-radius:8px;object-fit:cover;background:#000;flex:none}
+.eqp-meta{min-width:0;flex:1}
+.eqp-title{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eqp-artist{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eqp-artist a{text-decoration:none}
+.eqp-prog{display:flex;align-items:center;gap:10px;padding:0 14px 6px;font:500 10px var(--mono);color:var(--muted)}
+.eqp-track{flex:1;height:14px;display:flex;align-items:center;cursor:pointer}
+.eqp-track::before{content:"";position:absolute}
+.eqp-track{position:relative;background:linear-gradient(var(--line),var(--line)) center/100% 4px no-repeat;border-radius:2px}
+.eqp-fill{height:4px;width:0;background:var(--or);border-radius:2px;pointer-events:none}
+.eqp-track:focus-visible{outline:2px solid var(--or);outline-offset:3px}
+.eqp-ctrl{display:flex;justify-content:center;gap:10px;padding:4px 14px 8px}
+.eqp-btn{width:44px;height:44px;border-radius:50%;border:1px solid #3a3a40;background:none;color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.eqp-btn svg{width:14px;height:14px}
+.eqp-btn:hover{border-color:var(--or);color:var(--or)}
+.eqp-main{background:var(--or);border-color:var(--or);color:#140800}
+.eqp-main:hover{background:#ff8a45;color:#140800}
+.eqp-vol{display:flex;align-items:center;gap:10px;padding:2px 14px 12px}
+.eqp-mute{width:32px;height:32px;flex:none;border:0;background:none;color:var(--muted);display:grid;place-items:center;cursor:pointer;border-radius:6px}
+.eqp-mute svg{width:18px;height:18px}
+.eqp-mute:hover{color:var(--or)}
+.eqp-range{flex:1;-webkit-appearance:none;appearance:none;height:20px;background:transparent;cursor:pointer;--v:70%}
+.eqp-range::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--or) var(--v),var(--line) var(--v))}
+.eqp-range::-moz-range-track{height:4px;border-radius:2px;background:var(--line)}
+.eqp-range::-moz-range-progress{height:4px;border-radius:2px;background:var(--or)}
+.eqp-range::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-5px;border-radius:50%;background:var(--ink);border:2px solid var(--or)}
+.eqp-range::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--ink);border:2px solid var(--or)}
+.eqp-range:focus-visible{outline:2px solid var(--or);outline-offset:4px;border-radius:4px}
+.eqp-volv{width:26px;text-align:right;font:500 11px var(--mono);color:var(--muted)}
+.eqp-list{list-style:none;margin:0;padding:6px 0;border-top:1px solid var(--line);max-height:min(232px,34vh);overflow-y:auto}
+.eqp-list button{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:6px 14px;border:0;background:none;color:#d8d2c8;font:400 13px var(--body);text-align:left;cursor:pointer}
+.eqp-list button:hover{background:var(--panel2)}
+.eqp-list button.on{background:rgba(255,107,26,.1);color:var(--or);font-weight:600}
+.eqp-n{width:16px;flex:none;font:500 11px var(--mono);color:#6a6a70}
+.eqp-n .eqp-bars{height:12px;gap:2px}
+.eqp-lt{min-width:0;display:flex;flex-direction:column}
+.eqp-lt,.eqp-lt small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eqp-lt small{font-size:11px;color:var(--muted);font-weight:400}
+#phx-sc{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0;left:-9999px}
+.eqp-empty{margin:0;padding:14px;font-size:13px;color:var(--muted)}
 @media(max-width:600px){#phx-player{left:10px;bottom:10px}}
 @media print{#phx-player{display:none}}
-
 /* ---------- Giriş ekranı (ilk tıklamada müziği başlatır) ---------- */
 html.gated{overflow:hidden}
 #phx-gate{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 45%,rgba(255,107,26,.18),transparent 55%),linear-gradient(180deg,rgba(11,11,12,.55),rgba(11,11,12,.75));transition:opacity .5s}
@@ -336,3 +379,10 @@ html.lb-open{overflow:hidden}
 .lb-next{right:16px;top:50%;transform:translateY(-50%);font-size:30px}
 #phx-lb.single .lb-prev,#phx-lb.single .lb-next{display:none}
 @media(max-width:600px){#phx-lb{padding:64px 8px}.lb-prev,.lb-next{top:auto;bottom:12px;transform:none}}
+
+/* ---------- Screenshots galerisi ---------- */
+.ss-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
+.ss-item{margin:0;background:var(--panel);border:1px solid var(--line);overflow:hidden}
+.ss-item img{width:100%;aspect-ratio:16/9;object-fit:cover;transition:transform .3s,opacity .3s}
+.ss-item:hover img{transform:scale(1.04)}
+.ss-item:hover{border-color:var(--or)}
