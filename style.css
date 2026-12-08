@@ -386,3 +386,10 @@ html.lb-open{overflow:hidden}
 .ss-item img{width:100%;aspect-ratio:16/9;object-fit:cover;transition:transform .3s,opacity .3s}
 .ss-item:hover img{transform:scale(1.04)}
 .ss-item:hover{border-color:var(--or)}
+
+/* ---------- Gömülü Google E-Tablo ---------- */
+.sheet-embed{margin:0;border:1px solid var(--line);background:var(--panel);border-radius:8px;overflow:hidden}
+.sheet-embed iframe{display:block;width:100%;height:min(75vh,720px);border:0;background:#fff}
+.sheet-embed figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:10px 14px;font-size:13px;color:var(--muted)}
+.sheet-embed figcaption span{font:500 12px var(--mono);letter-spacing:.12em;text-transform:uppercase}
+.sheet-embed figcaption a{font-weight:600;text-decoration:none}
