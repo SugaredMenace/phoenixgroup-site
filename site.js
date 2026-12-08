@@ -389,7 +389,15 @@ function placeVideo(mode) {
 }
 addEventListener("resize", () => placeVideo());
 
-if (!document.getElementById("phx-gate") && GIRIS_EKRANI && store.get("phx-entered", true) !== "1") {
+// Giriş ekranı: site dışarıdan her açılışta çıkar (adres çubuğu, yer işareti, başka site, kapatıp yeniden açma).
+// Sitenin içinden açılan sayfalarda (yeni sekme dahil) ve aynı sekmede yenilemede çıkmaz.
+const fromOwnSite = () => { try { return !!document.referrer && new URL(document.referrer).origin === location.origin; } catch (e) { return false; } };
+const enteredRecently = () => {
+  if (store.get("phx-entered", true) === "1") return true;           // bu sekmede zaten girildi (yenileme dahil)
+  if (fromOwnSite()) { store.set("phx-entered", "1", true); return true; } // site içinden açılan yeni sekme
+  return false;
+};
+if (!document.getElementById("phx-gate") && GIRIS_EKRANI && !enteredRecently()) {
       const gate = document.createElement("div");
       gate.id = "phx-gate";
       gate.innerHTML = `<button type="button" aria-label="Siteye gir">
