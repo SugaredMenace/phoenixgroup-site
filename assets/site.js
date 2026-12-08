@@ -471,11 +471,33 @@ function markZoomable() {
   });
 }
 let lb = null, lbList = [], lbIdx = 0, lbBack = null;
+// Tam boy dosya; galeride küçük önizleme yerine data-full kullanılır
+const lbFull = el => el.dataset.full || el.currentSrc || el.src;
+let lbToken = 0;
+const lbCache = new Map();
+function lbPreload(i) {
+  // komşu fotoğrafları arka planda önceden indirip çöz: ok tuşuyla geçiş anında olsun
+  const el = lbList[(i + lbList.length) % lbList.length];
+  if (!el) return null;
+  const url = lbFull(el);
+  if (!lbCache.has(url)) {
+    const p = new Image(); p.decoding = "async"; p.src = url;
+    lbCache.set(url, (p.decode ? p.decode() : new Promise((ok, no) => { p.onload = ok; p.onerror = no; })).then(() => url));
+    if (lbCache.size > 24) lbCache.delete(lbCache.keys().next().value);
+  }
+  return lbCache.get(url);
+}
 function lbShow(i) {
   lbIdx = (i + lbList.length) % lbList.length;
   const src = lbList[lbIdx];
   const im = lb.querySelector(".lb-img");
-  im.src = src.dataset.full || src.currentSrc || src.src; // galeride küçük önizleme yerine tam boy
+  const tok = ++lbToken, full = lbFull(src);
+  // önce sayfada zaten yüklü olan küçük hali hemen göster (önceki fotoğraf ekranda kalmasın), tam boy hazır olunca değiştir
+  im.src = src.currentSrc || src.src;
+  lb.classList.toggle("loading", im.src !== new URL(full, location.href).href);
+  lbPreload(lbIdx).then(url => { if (tok === lbToken) { im.src = url; lb.classList.remove("loading"); } })
+    .catch(() => { if (tok === lbToken) lb.classList.remove("loading"); });
+  lbPreload(lbIdx + 1); lbPreload(lbIdx - 1);
   im.alt = src.alt || "";
   const cap = src.closest("figure") && src.closest("figure").querySelector("figcaption");
   lb.querySelector(".lb-cap").textContent = cap ? cap.textContent : (src.alt || "");
@@ -506,12 +528,18 @@ function lbOpen(img) {
   lbBack = img;
   lbShow(Math.max(0, lbList.indexOf(img)));
   document.documentElement.classList.add("lb-open");
+  // büyütülmüşken arka plan videosunu durdur (akıcılık için), kapanınca devam ettir
+  const bv = document.querySelector("#phx-vid video");
+  lb.dataset.resume = bv && !bv.paused ? "1" : "";
+  if (bv && !bv.paused) bv.pause();
   requestAnimationFrame(() => lb.classList.add("in"));
   lb.querySelector(".lb-close").focus();
 }
 function lbClose() {
   if (!lb || !lb.isConnected) return;
+  lbToken++;
   lb.classList.remove("in");
+  if (lb.dataset.resume) { const bv = document.querySelector("#phx-vid video"); if (bv) bv.play().catch(() => {}); lb.dataset.resume = ""; }
   document.documentElement.classList.remove("lb-open");
   lb.remove();
   if (lbBack && lbBack.isConnected) lbBack.focus({ preventScroll: true });

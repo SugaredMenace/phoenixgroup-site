@@ -379,6 +379,11 @@ html.lb-open{overflow:hidden}
 #phx-lb figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:12px;max-width:100%;max-height:100%}
 #phx-lb .lb-img{max-width:min(1600px,100%);max-height:calc(100vh - 150px);width:auto;height:auto;object-fit:contain;box-shadow:0 20px 60px rgba(0,0,0,.6);cursor:pointer}
 #phx-lb.single .lb-img{cursor:default}
+#phx-lb .lb-img{transition:filter .2s}
+#phx-lb.loading .lb-img{filter:blur(3px) brightness(.85)}
+#phx-lb.loading figure::after{content:"";position:absolute;top:0;left:0;height:3px;width:40%;background:var(--or);animation:lbload 1s linear infinite}
+#phx-lb figure{position:relative}
+@keyframes lbload{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
 #phx-lb figcaption{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;font-size:14px;color:var(--muted);text-align:center}
 #phx-lb .lb-count{font:500 12px var(--mono);letter-spacing:.14em;color:var(--or)}
 .lb-btn{position:absolute;display:grid;place-items:center;width:48px;height:48px;border:1px solid #3a3a40;border-radius:50%;background:rgba(20,20,22,.85);color:var(--ink);font-size:22px;line-height:1;cursor:pointer}
