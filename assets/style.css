@@ -250,6 +250,8 @@ html.has-vid .hero h1,html.has-vid .hero p{text-shadow:0 2px 18px rgba(0,0,0,.85
 .concept-body{flex:2 1 340px;padding:40px;display:flex;flex-direction:column;gap:16px}
 .concept-body h2{margin:0;font-size:clamp(34px,4vw,44px)}
 .concept-body p{margin:0;color:#d8d2c8}
+.concept-body p.concept-ctx{margin-top:14px;font-size:14px;color:var(--muted)}
+.concept-body p.concept-ctx b{color:var(--ink);font-weight:600}
 .concept-links{display:flex;flex-wrap:wrap;gap:12px 24px;margin-top:auto;font-weight:600}
 .concept-links a{text-decoration:none}
 .tagrow{display:flex;flex-wrap:wrap;gap:8px}
