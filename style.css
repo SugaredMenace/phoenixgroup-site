@@ -403,3 +403,7 @@ html.lb-open{overflow:hidden}
 .ss-grid-joint{grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));position:relative;z-index:1}
 .media-joint .ss-item{border-color:#3a3a40}
 @media(max-width:600px){.media-joint{padding:16px}}
+
+/* ---------- Bölüm başlığı olarak kullanılan tek satırlar ---------- */
+.gs-sec .sec-title{font:700 clamp(26px,3.2vw,36px)/1.15 var(--head);letter-spacing:.04em;color:var(--ink);margin:0}
+.gs-sec .sec-title strong{font-weight:inherit}

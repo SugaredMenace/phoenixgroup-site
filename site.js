@@ -40,10 +40,6 @@ const NAV = [
     ]},
     { t: "Finnish Coastal Jaegers", h: "campaign-finnish-coastal-jaegers.html" }
   ]},
-  { t: "Araçlar ve Lojistik", h: "araclar-ve-lojistik.html", sub: [
-    { t: "Kara Araçları", h: "araclar-kara-araclari.html" },
-    { t: "İkmaller", h: "araclar-ikmaller.html" }
-  ]},
   { t: "Phoenix Nest", h: "phoenix-nest.html" },
   { t: "Operatörler", h: "operatorler.html", sub:
     ["Sugar","Hades","Skif","Belali","Maekan","Sanitater","Rommel","Marty","Nova","Oliver","Tubedis","Snake","Dream"]
