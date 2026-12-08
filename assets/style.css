@@ -425,3 +425,15 @@ html.lb-open{overflow:hidden}
 .op-now{display:inline-block;align-self:flex-start;font:700 11px var(--mono);letter-spacing:.14em;padding:5px 10px;background:var(--or);color:#140800;margin-bottom:10px}
 .brief-top .op-now{margin:0}
 .tbd{color:var(--muted);font-style:italic;font-weight:500}
+
+/* Ele geçirilen e-posta (istihbarat belgesi) */
+.intel-mail{max-width:820px;margin:22px auto 0;background:#e9e5dc;color:#1b1b1d;border-top:4px solid var(--or);box-shadow:0 18px 40px rgba(0,0,0,.45);padding:26px 32px 30px}
+.intel-mail .im-top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:16px}
+.intel-mail .stamp{color:#b3261e;border-color:#b3261e}
+.intel-mail .fileno{color:#5d5850}
+.im-head{margin:0 0 18px;border-top:1px solid #c9c3b6;border-bottom:1px solid #c9c3b6;padding:10px 0}
+.im-head>div{display:flex;gap:14px;padding:5px 0}
+.im-head dt{flex:0 0 78px;font:600 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#6d675e}
+.im-head dd{margin:0;font:500 15px var(--mono);color:#1b1b1d}
+.im-body p{color:#2a2a2d;max-width:none;margin:0 0 12px;line-height:1.7}
+.im-body .im-sign{margin-top:18px}

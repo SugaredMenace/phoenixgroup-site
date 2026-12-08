@@ -23,7 +23,7 @@ const NAV = [
   { t: "Campaign'ler", h: "campaign/index.html", sub: [
     { t: "2035", h: "campaign/2035/index.html", sub: [
       { t: "Operation East Wind", h: "campaign/2035/east-wind/index.html" },
-      { t: "Operation Frostbite", h: "campaign/2035/frostbite.html" }
+      { t: "Operation Frostbite", h: "campaign/2035/frostbite/index.html" }
     ]},
     { t: "1970-1990 Spetsnaz", h: "campaign/spetsnaz/index.html", sub: [
       { t: "Operation Entry", h: "campaign/spetsnaz/entry/index.html" },
