@@ -81,7 +81,8 @@ if (header) {
   header.innerHTML = `<div class="wrap">
     <a class="brand" href="${R("index.html")}"><img src="${R("images/logo.png")}" alt="" onerror="this.remove()">PHOENIX GROUP</a>
     <button class="burger" type="button" aria-label="Menüyü aç"><span></span></button>
-    <ul class="menu">${NAV.map(item).join("")}</ul></div>`;
+    <ul class="menu">${NAV.map(item).join("")}<li class="srch"><button class="search-btn" type="button" aria-label="Sitede ara (Ctrl+K)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg><span>Ara</span><kbd>Ctrl K</kbd></button></li></ul></div>`;
+  header.querySelector(".search-btn").addEventListener("click", () => { header.classList.remove("show"); searchOpen(); });
   header.querySelector(".burger").addEventListener("click", () => header.classList.toggle("show"));
   // ok düğmesi: dokunmatik ekranlarda ve klavyede alt menüyü açıp kapatır (masaüstünde hover zaten açar)
   header.querySelectorAll(".menu > li > .caret").forEach(b => b.addEventListener("click", () => {
@@ -531,6 +532,121 @@ document.addEventListener("keydown", e => {
 });
 markZoomable();
 
+
+/* =========================================================
+   EĞİTİM SAYFALARI — okuma ilerleme çubuğu ve içindekiler vurgusu
+   ========================================================= */
+let docTick = false;
+function docUpdate() {
+  docTick = false;
+  const bar = document.querySelector(".read-prog");
+  if (!bar) return;
+  const max = document.documentElement.scrollHeight - innerHeight;
+  const pct = max > 0 ? Math.min(100, Math.max(0, Math.round(scrollY / max * 100))) : 100;
+  bar.style.setProperty("--p", pct + "%");
+  const p = document.querySelector(".toc-pct"); if (p) p.textContent = "%" + pct;
+  const links = [...document.querySelectorAll(".toc a[href^='#']")];
+  if (!links.length) return;
+  let cur = links[0];
+  for (const a of links) {
+    const el = document.getElementById(decodeURIComponent(a.hash.slice(1)));
+    if (el && el.getBoundingClientRect().top < 130) cur = a; else if (el) break;
+  }
+  links.forEach(a => a.classList.toggle("on", a === cur));
+}
+function docInit() { docUpdate(); }
+if (!window.__phxDoc) {
+  window.__phxDoc = true;
+  addEventListener("scroll", () => { if (!docTick) { docTick = true; requestAnimationFrame(docUpdate); } }, { passive: true });
+  addEventListener("resize", () => docUpdate());
+}
+docInit();
+
+/* =========================================================
+   ARAMA — Ctrl+K (veya /) ile açılır; sitedeki tüm sayfalarda başlık ve metin arar.
+   Dizin derleme sırasında assets/search.json olarak üretilir.
+   ========================================================= */
+let SIDX = null, sSel = 0, sHits = [];
+const TRM = { "ç": "c", "ğ": "g", "ı": "i", "ö": "o", "ş": "s", "ü": "u", "â": "a", "î": "i", "û": "u", "é": "e", "ä": "a" };
+const norm = s => [...(s || "")].map(ch => { const l = ch.toLocaleLowerCase("tr"); return TRM[l] || (l.length === 1 ? l : ch); }).join("");
+function hl(text, toks) {
+  // eşleşen yerleri <mark> ile işaretler (karakter karakter normalize edildiği için konumlar aynı kalır)
+  const n = norm(text), marks = new Array(text.length).fill(false);
+  toks.forEach(t => { let i = n.indexOf(t); while (i >= 0) { for (let k = i; k < i + t.length; k++) marks[k] = true; i = n.indexOf(t, i + t.length); } });
+  let out = "", on = false;
+  [...text].forEach((ch, i) => { if (marks[i] !== on) { out += marks[i] ? "<mark>" : "</mark>"; on = marks[i]; } out += escH(ch); });
+  return out + (on ? "</mark>" : "");
+}
+async function searchLoad() {
+  if (SIDX) return SIDX;
+  try { const r = await fetch(R("assets/search.json")); SIDX = (await r.json()).map(d => Object.assign(d, { nt: norm(d.t), nx: norm(d.x), nc: norm(d.c) })); }
+  catch (e) { SIDX = []; }
+  return SIDX;
+}
+function searchRun(q) {
+  const box = document.querySelector("#phx-search .sr-list");
+  if (!box) return;
+  const toks = norm(q).split(/\s+/).filter(t => t.length >= 2);
+  if (!toks.length) { sHits = []; box.innerHTML = '<div class="sr-empty">Operasyon, operatör ya da eğitim ara: ör. <b>orlov</b>, <b>cqb</b>, <b>tubedis</b></div>'; return; }
+  sHits = (SIDX || []).map(d => {
+    let sc = 0;
+    for (const t of toks) {
+      const inT = d.nt.includes(t), inC = d.nc.includes(t), inX = d.nx.includes(t);
+      if (!inT && !inC && !inX) return null;
+      sc += (inT ? 30 : 0) + (inC ? 6 : 0) + (inX ? Math.min(8, d.nx.split(t).length - 1) : 0);
+    }
+    return { d, sc };
+  }).filter(Boolean).sort((a, b) => b.sc - a.sc).slice(0, 10);
+  sSel = 0;
+  if (!sHits.length) { box.innerHTML = '<div class="sr-empty">Sonuç bulunamadı.</div>'; return; }
+  box.innerHTML = sHits.map(({ d }, i) => {
+    const at = Math.max(0, d.nx.indexOf(toks.find(t => d.nx.includes(t)) || "\u0000"));
+    const from = Math.max(0, at - 50), snip = (from ? "…" : "") + d.x.slice(from, at + 120) + "…";
+    const img = d.i ? `<img class="sr-thumb" src="${R(d.i)}" alt="" loading="lazy">` : '<span class="sr-thumb"></span>';
+    return `<a class="sr-item${i ? "" : " on"}" href="${R(d.u)}">${img}<span class="sr-txt"><span class="sr-c">${escH(d.c ? d.c.replace(/^Campaign'ler \/ /, "") : d.g)}</span><span class="sr-t">${hl(d.t, toks)}</span><span class="sr-x">${hl(snip, toks)}</span></span></a>`;
+  }).join("");
+}
+function searchMove(k) {
+  const items = [...document.querySelectorAll("#phx-search .sr-item")];
+  if (!items.length) return;
+  sSel = (sSel + k + items.length) % items.length;
+  items.forEach((a, i) => a.classList.toggle("on", i === sSel));
+  items[sSel].scrollIntoView({ block: "nearest" });
+}
+async function searchOpen() {
+  if (document.getElementById("phx-search")) return;
+  const el = document.createElement("div");
+  el.id = "phx-search";
+  el.innerHTML = `<div class="sr-box" role="dialog" aria-modal="true" aria-label="Sitede ara">
+    <label class="sr-in"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+      <input type="search" placeholder="Sitede ara…" aria-label="Arama" autocomplete="off" spellcheck="false"><kbd>ESC</kbd></label>
+    <div class="sr-list"></div>
+    <div class="sr-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> gez</span><span><kbd>↵</kbd> aç</span><span>Operasyon · Operatör · Eğitim</span></div></div>`;
+  document.body.appendChild(el);
+  const inp = el.querySelector("input");
+  el.addEventListener("click", e => { if (e.target === el) searchClose(); });
+  inp.addEventListener("input", () => searchRun(inp.value));
+  inp.focus();
+  searchRun("");
+  await searchLoad();
+  searchRun(inp.value);
+}
+function searchClose() { const el = document.getElementById("phx-search"); if (el) el.remove(); }
+document.addEventListener("keydown", e => {
+  const open = document.getElementById("phx-search");
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); open ? searchClose() : searchOpen(); return; }
+  if (!open) {
+    const typing = /^(input|textarea|select)$/i.test(document.activeElement && document.activeElement.tagName || "");
+    if (e.key === "/" && !typing) { e.preventDefault(); searchOpen(); }
+    return;
+  }
+  if (e.key === "Escape") { e.preventDefault(); searchClose(); }
+  else if (e.key === "ArrowDown") { e.preventDefault(); searchMove(1); }
+  else if (e.key === "ArrowUp") { e.preventDefault(); searchMove(-1); }
+  else if (e.key === "Enter") { const a = open.querySelectorAll(".sr-item")[sSel]; if (a) { e.preventDefault(); a.click(); } }
+});
+document.addEventListener("click", e => { if (e.target.closest && e.target.closest("#phx-search .sr-item")) setTimeout(searchClose, 0); });
+
 /* =========================================================
    SAYFA GEÇİŞİ — site içi bağlantılarda sayfayı yeniden yüklemek yerine
    sadece içeriği değiştirir; böylece müzik kesilmez.
@@ -551,9 +667,11 @@ if (location.protocol !== "file:" && window.fetch && window.DOMParser && history
     if (push) history.pushState({}, "", url); // önce adres: yeni içerikteki göreli yollar doğru klasöre göre çözülür
     [...doc.body.children].forEach(el => { if (el.tagName !== "SCRIPT") document.body.insertBefore(document.adoptNode(el), player); });
     lbClose();
+    searchClose();
     chrome();
     tickCountdown();
     markZoomable();
+    docInit();
     document.documentElement.classList.remove("has-vid");
     placeVideo();
     const hash = new URL(url, location.href).hash;
