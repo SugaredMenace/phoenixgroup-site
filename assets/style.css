@@ -437,3 +437,10 @@ html.lb-open{overflow:hidden}
 .im-head dd{margin:0;font:500 15px var(--mono);color:#1b1b1d}
 .im-body p{color:#2a2a2d;max-width:none;margin:0 0 12px;line-height:1.7}
 .im-body .im-sign{margin-top:18px}
+
+/* Medya · Operation Thumbnails */
+.media-thumbs .thumb-group+.thumb-group{margin-top:34px}
+.thumb-camp{display:flex;align-items:baseline;gap:12px;margin-bottom:14px;font:600 22px/1.2 var(--head);color:var(--ink)}
+.thumb-era{font:500 12px var(--mono);letter-spacing:.16em;color:var(--or)}
+.media-thumbs figcaption a{color:inherit;text-decoration:none}
+.media-thumbs figcaption a:hover{color:var(--or)}
