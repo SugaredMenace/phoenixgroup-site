@@ -43,7 +43,7 @@ const NAV = [
   ]},
   { t: "Phoenix Nest", h: "phoenix-nest/index.html" },
   { t: "Operatörler", h: "operatorler/index.html", sub:
-    ["Sugar","Hades","Skif","Belali","Maekan","Sanitater","Rommel","Marty","Nova","Oliver","Tubedis","Snake","Dream"]
+    ["Sugar","Hades","Skif","Belali","Maekan","Sanitater","Rommel","Marty","Nova","Oliver","Tubedis","Pompur","Snake","Dream"]
       .map(n => ({ t: n, h: "operatorler/" + n.toLowerCase() + ".html" }))
   },
   { t: "Medya", h: "medya/index.html" }
@@ -449,7 +449,7 @@ document.addEventListener("click", e => {
   if (!chip) return;
   const root = chip.closest("[data-roster]"), f = chip.dataset.filter;
   root.querySelectorAll("[data-filter]").forEach(c => { const on = c === chip; c.classList.toggle("on", on); c.setAttribute("aria-pressed", on); });
-  const show = { mvp: f === "all", cmd: f === "all" || f === "cmd", ops: ["all", "sgt", "cpl", "pfc"].includes(f), res: f === "all" || f === "res" };
+  const show = { mvp: f === "all", cmd: f === "all" || f === "cmd", ops: ["all", "sgt", "cpl", "pfc"].includes(f), fng: f === "all" || f === "fng", res: f === "all" || f === "res" };
   root.querySelectorAll("[data-group]").forEach(g => { g.hidden = !show[g.dataset.group]; });
   root.querySelectorAll("[data-group='ops'] .id-card").forEach(c => { c.hidden = !(f === "all" || c.dataset.grp === f); });
 });
