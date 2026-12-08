@@ -1,10 +1,13 @@
-Bu klasöre görselleri şu isimlerle koy (eksik olanın yerine turuncu-siyah bir geçiş görünür):
+Görseller phoenixgrouptr.com (Google Sites) üzerinden 07.12.2026'da indirildi.
 
-logo.png      - Phoenix logosu (şeffaf arka planlı PNG ideal)
-hero.jpg      - Ana sayfanın en üstündeki arka plan
-campaign.jpg  - Ana Campaign kartının görseli
-funop.jpg     - FUNOP kartının görseli (C3lta_)
-discord.jpg   - "Aramıza katılmak mı istiyorsun?" kartı
-units.jpg     - Arma 3 Units kartı
+Ana sayfa görselleri (şablondaki isimlerle):
+logo.png      - Phoenix logosu (menü ve sekme ikonu)
+hero.png      - Arka plan videosu yüklenene kadar görünen fotoğraf
+campaign.jpg  - ANA CAMPAIGN kartı
+funop.png     - FUNOP CAMPAIGN kartı (artwork: C3lta_)
+discord.jpg   - "ARAMIZA KATILMAK MI İSTİYORSUN?" kartı
+units.png     - "ARMA 3 UNITS SAYFASI" kartı
+amblem.png    - Ana sayfanın altındaki Phoenix amblemi
 
-Önerilen genişlik: 1280-1920 px. JPG'ler 500 KB altında olursa site hızlı açılır.
+Diğer tüm görseller alt sayfalarda kullanılıyor; dosya adları içeriklerinden
+üretilmiş kısa kodlardır (aynı görsel birden fazla sayfada tek dosya olarak durur).

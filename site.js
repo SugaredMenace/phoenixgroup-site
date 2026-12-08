@@ -278,6 +278,39 @@ if (!document.getElementById("phx-gate") && GIRIS_EKRANI && store.get("phx-enter
 placeVideo();
 
 /* =========================================================
+   SIRADAKİ OPERASYON SAYACI — her Pazar 19:00 (Türkiye saati, UTC+3)
+   Operasyon günü/saati değişirse OP_GUN (0 = Pazar) ve OP_SAAT'i düzenle.
+   ========================================================= */
+const OP_GUN = 0, OP_SAAT = 19;
+function tickCountdown() {
+  const els = document.querySelectorAll("[data-countdown]");
+  if (!els.length) return;
+  const tr = new Date(Date.now() + 3 * 3600e3); // Türkiye saati
+  const t = new Date(Date.UTC(tr.getUTCFullYear(), tr.getUTCMonth(), tr.getUTCDate(), OP_SAAT, 0, 0));
+  let add = (OP_GUN - tr.getUTCDay() + 7) % 7;
+  if (add === 0 && tr >= t) add = 7;
+  t.setUTCDate(t.getUTCDate() + add);
+  let s = Math.max(0, Math.floor((t - tr) / 1000));
+  const v = { d: Math.floor(s / 86400), h: Math.floor(s % 86400 / 3600), m: Math.floor(s % 3600 / 60), s: s % 60 };
+  els.forEach(el => el.querySelectorAll("[data-u]").forEach(b => { b.textContent = String(v[b.dataset.u]).padStart(2, "0"); }));
+}
+if (!window.__phxTick) { window.__phxTick = setInterval(tickCountdown, 1000); }
+tickCountdown();
+
+/* =========================================================
+   OPERATÖRLER — rütbeye göre filtre
+   ========================================================= */
+document.addEventListener("click", e => {
+  const chip = e.target.closest("[data-filter]");
+  if (!chip) return;
+  const root = chip.closest("[data-roster]"), f = chip.dataset.filter;
+  root.querySelectorAll("[data-filter]").forEach(c => { const on = c === chip; c.classList.toggle("on", on); c.setAttribute("aria-pressed", on); });
+  const show = { mvp: f === "all", cmd: f === "all" || f === "cmd", ops: ["all", "sgt", "cpl", "pfc"].includes(f), res: f === "all" || f === "res" };
+  root.querySelectorAll("[data-group]").forEach(g => { g.hidden = !show[g.dataset.group]; });
+  root.querySelectorAll("[data-group='ops'] .id-card").forEach(c => { c.hidden = !(f === "all" || c.dataset.grp === f); });
+});
+
+/* =========================================================
    SAYFA GEÇİŞİ — site içi bağlantılarda sayfayı yeniden yüklemek yerine
    sadece içeriği değiştirir; böylece müzik kesilmez.
    Dosyayı çift tıklayıp açınca (file://) tarayıcı buna izin vermez,
@@ -297,6 +330,7 @@ if (location.protocol !== "file:" && window.fetch && window.DOMParser && history
     [...doc.body.children].forEach(el => { if (el.tagName !== "SCRIPT") document.body.insertBefore(document.adoptNode(el), player); });
     if (push) history.pushState({}, "", url);
     chrome();
+    tickCountdown();
     document.documentElement.classList.remove("has-vid");
     placeVideo();
     const hash = new URL(url, location.href).hash;
