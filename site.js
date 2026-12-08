@@ -95,7 +95,25 @@ if (header) {
 }
 
 const footer = document.getElementById("site-footer");
-if (footer) {
+const TR_TXT = `<h3>Bilgilendirme 🇹🇷</h3>
+      <p>Site üzerinde bulunan artworklerin çoğu çeşitli Arma 3 Artwork sunucularından alınmış ve yapımcılarının rızası alınmış bir şekilde paylaşılmıştır ve kendi artwork'lerin altına alıntılandırılmışlardır. Discord hesabını silen yapımcıların artworklerine alıntılandırılma yapılmamıştır. Eğer ki bir hata yapıldığını ya da izinsiz kullanım durumu olduğunu düşünüyorsanız, lütfen Discord üzerinden bizimle iletişime geçin.</p>
+      <p>Saygılarla,<br>Phoenix Group Yönetimi.</p>`;
+const EN_TXT = `<h3>Disclaimer 🇬🇧</h3>
+      <p>Most of the artworks that are used on the website have been taken from various Arma Artwork servers with the permission of their authors, and they have been credited below their artworks. Authors who have deleted their accounts are left uncredited. If you think there is a mistake or unauthorized use of art, please contact us on Discord.</p>
+      <p>Regards,<br>Phoenix Group Administration.</p>`;
+const LINKS = `<a href="${DISCORD}" target="_blank" rel="noopener">Discord</a> · <a href="${UNITS}" target="_blank" rel="noopener">Arma 3 Units</a>`;
+if (footer && here !== "index.html") {
+  // alt sayfalar: ince şerit — ana sayfaya dön, açılır bilgilendirme, bağlantılar
+  footer.className = "foot foot-slim";
+  footer.innerHTML = `<div class="wrap">
+    <a class="home-btn" href="index.html"><span aria-hidden="true">←</span> Ana sayfaya dön</a>
+    <details class="disc">
+      <summary>Bilgilendirme · Disclaimer</summary>
+      <div class="disc-panel"><div>${TR_TXT}</div><div>${EN_TXT}</div></div>
+    </details>
+    <span class="slim-links"><span class="slim-brand">PHOENIX GROUP</span> ${LINKS}</span>
+  </div>`;
+} else if (footer) {
   footer.className = "foot";
   footer.innerHTML = `<div class="wrap">
     <div><h3>Bilgilendirme 🇹🇷</h3>
@@ -110,6 +128,8 @@ if (footer) {
 }
 }
 chrome();
+// açık bilgilendirme panelini dışarı tıklayınca kapat
+document.addEventListener("click", e => { document.querySelectorAll(".foot-slim .disc[open]").forEach(d => { if (!d.contains(e.target)) d.open = false; }); });
 document.addEventListener("click", e => { const h = document.getElementById("site-header"); if (h && !h.contains(e.target)) h.querySelectorAll(".menu > li.open").forEach(x => x.classList.remove("open")); });
 
 /* =========================================================

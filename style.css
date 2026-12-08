@@ -291,3 +291,25 @@ a.id-card:hover{border-color:var(--or);transform:translateY(-2px)}
 .camp-ops+.camp-foot{margin-top:0}
 .camp-foot a{font-size:14px;font-weight:600;text-decoration:none}
 @media(max-width:760px){.tl{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:24px}.tl::before{display:none}}
+
+/* ---------- Alt sayfalarda ince alt bilgi ---------- */
+.foot-slim{padding:18px max(5vw,16px);position:relative}
+.foot-slim .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px}
+.home-btn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border:1px solid #3a3a40;border-radius:4px;color:var(--ink);font-weight:600;text-decoration:none;transition:border-color .2s,color .2s}
+.home-btn:hover{border-color:var(--or);color:var(--or)}
+.disc summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 4px;font:500 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.disc summary::-webkit-details-marker{display:none}
+.disc summary::before{content:"i";display:grid;place-items:center;width:18px;height:18px;border:1px solid currentColor;border-radius:50%;font:700 11px var(--body);letter-spacing:0;text-transform:none}
+.disc summary:hover,.disc[open] summary{color:var(--or)}
+.disc-panel{position:absolute;left:max(5vw,16px);right:max(5vw,16px);bottom:calc(100% + 8px);z-index:40;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;max-width:1180px;margin:0 auto;padding:24px 28px;background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--or);box-shadow:0 -12px 40px rgba(0,0,0,.5);font-size:14px;color:var(--muted)}
+.disc-panel h3{color:var(--ink);font-size:16px;margin-bottom:.4em}
+.disc-panel p{max-width:none;margin:0 0 .8em}
+.slim-links{font-size:14px;color:var(--muted)}
+.slim-brand{font:500 12px var(--mono);letter-spacing:.14em;margin-right:12px}
+@media(max-width:700px){
+  .foot-slim .wrap{justify-content:center;text-align:center}
+  .disc-panel{grid-template-columns:minmax(0,1fr);max-height:60vh;overflow:auto}
+}
+/* müzik kutusu ince alt bilgideki "Ana sayfaya dön" butonunu örtmesin */
+@media(min-width:701px){.foot-slim{padding-left:max(5vw,240px)}}
+@media(max-width:700px){.foot-slim{padding-bottom:84px}.disc-panel{text-align:left}}
