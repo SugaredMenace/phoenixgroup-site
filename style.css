@@ -313,3 +313,26 @@ a.id-card:hover{border-color:var(--or);transform:translateY(-2px)}
 /* müzik kutusu ince alt bilgideki "Ana sayfaya dön" butonunu örtmesin */
 @media(min-width:701px){.foot-slim{padding-left:max(5vw,240px)}}
 @media(max-width:700px){.foot-slim{padding-bottom:84px}.disc-panel{text-align:left}}
+
+/* ---------- Operatör sayfası: portrede personel kodu ---------- */
+.pg-photo{position:relative}
+.pg-photo .id-no{top:14px;left:14px;z-index:1;font-size:13px;padding:6px 12px;color:var(--ink)}
+
+/* ---------- Fotoğraf büyütme ---------- */
+img.zoomable{cursor:zoom-in}
+img.zoomable:focus-visible{outline:2px solid var(--or);outline-offset:3px}
+html.lb-open{overflow:hidden}
+#phx-lb{position:fixed;inset:0;z-index:120;display:grid;place-items:center;background:rgba(5,5,6,.94);opacity:0;transition:opacity .2s;padding:56px 72px}
+#phx-lb.in{opacity:1}
+#phx-lb figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:12px;max-width:100%;max-height:100%}
+#phx-lb .lb-img{max-width:min(1600px,100%);max-height:calc(100vh - 150px);width:auto;height:auto;object-fit:contain;box-shadow:0 20px 60px rgba(0,0,0,.6);cursor:pointer}
+#phx-lb.single .lb-img{cursor:default}
+#phx-lb figcaption{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;font-size:14px;color:var(--muted);text-align:center}
+#phx-lb .lb-count{font:500 12px var(--mono);letter-spacing:.14em;color:var(--or)}
+.lb-btn{position:absolute;display:grid;place-items:center;width:48px;height:48px;border:1px solid #3a3a40;border-radius:50%;background:rgba(20,20,22,.85);color:var(--ink);font-size:22px;line-height:1;cursor:pointer}
+.lb-btn:hover{border-color:var(--or);color:var(--or)}
+.lb-close{top:16px;right:16px;font-size:18px}
+.lb-prev{left:16px;top:50%;transform:translateY(-50%);font-size:30px}
+.lb-next{right:16px;top:50%;transform:translateY(-50%);font-size:30px}
+#phx-lb.single .lb-prev,#phx-lb.single .lb-next{display:none}
+@media(max-width:600px){#phx-lb{padding:64px 8px}.lb-prev,.lb-next{top:auto;bottom:12px;transform:none}}

@@ -331,6 +331,82 @@ document.addEventListener("click", e => {
 });
 
 /* =========================================================
+   FOTOĞRAF BÜYÜTME — bağlantısı olmayan fotoğraflara tıklayınca tam ekran açar.
+   Bağlantılı fotoğraflar (kartlar vb.), logo, menü ve alt bilgi hariç.
+   Ok tuşları: önceki/sonraki fotoğraf · Esc veya dışarı tıklama: kapat
+   ========================================================= */
+const ZOOM_SKIP = "a, button, #site-header, .foot, #phx-player, #phx-gate, #phx-vid, #phx-lb, .hero";
+function markZoomable() {
+  document.querySelectorAll("img").forEach(img => {
+    if (img.classList.contains("zoomable") || img.closest(ZOOM_SKIP)) return;
+    img.classList.add("zoomable");
+    img.tabIndex = 0;
+    img.setAttribute("role", "button");
+    img.setAttribute("aria-label", (img.alt ? img.alt + " — " : "") + "fotoğrafı büyüt");
+  });
+}
+let lb = null, lbList = [], lbIdx = 0, lbBack = null;
+function lbShow(i) {
+  lbIdx = (i + lbList.length) % lbList.length;
+  const src = lbList[lbIdx];
+  const im = lb.querySelector(".lb-img");
+  im.src = src.currentSrc || src.src;
+  im.alt = src.alt || "";
+  const cap = src.closest("figure") && src.closest("figure").querySelector("figcaption");
+  lb.querySelector(".lb-cap").textContent = cap ? cap.textContent : (src.alt || "");
+  lb.querySelector(".lb-count").textContent = lbList.length > 1 ? `${lbIdx + 1} / ${lbList.length}` : "";
+  lb.classList.toggle("single", lbList.length < 2);
+}
+function lbOpen(img) {
+  lbList = [...document.querySelectorAll("img.zoomable")].filter(x => x.offsetParent);
+  if (!lb) {
+    lb = document.createElement("div");
+    lb.id = "phx-lb";
+    lb.setAttribute("role", "dialog");
+    lb.setAttribute("aria-modal", "true");
+    lb.setAttribute("aria-label", "Büyütülmüş fotoğraf");
+    lb.innerHTML = `<figure><img class="lb-img" alt=""><figcaption><span class="lb-cap"></span><span class="lb-count"></span></figcaption></figure>
+      <button type="button" class="lb-btn lb-close" aria-label="Kapat">✕</button>
+      <button type="button" class="lb-btn lb-prev" aria-label="Önceki fotoğraf">‹</button>
+      <button type="button" class="lb-btn lb-next" aria-label="Sonraki fotoğraf">›</button>`;
+    lb.addEventListener("click", e => {
+      if (e.target.closest(".lb-prev")) return lbShow(lbIdx - 1);
+      if (e.target.closest(".lb-next")) return lbShow(lbIdx + 1);
+      if (e.target.classList.contains("lb-img")) return lbShow(lbIdx + 1);
+      lbClose();
+    });
+  }
+  document.body.appendChild(lb);
+  lbBack = img;
+  lbShow(Math.max(0, lbList.indexOf(img)));
+  document.documentElement.classList.add("lb-open");
+  requestAnimationFrame(() => lb.classList.add("in"));
+  lb.querySelector(".lb-close").focus();
+}
+function lbClose() {
+  if (!lb || !lb.isConnected) return;
+  lb.classList.remove("in");
+  document.documentElement.classList.remove("lb-open");
+  lb.remove();
+  if (lbBack && lbBack.isConnected) lbBack.focus({ preventScroll: true });
+}
+document.addEventListener("click", e => {
+  const img = e.target.closest("img.zoomable");
+  if (img) { e.preventDefault(); lbOpen(img); }
+});
+document.addEventListener("keydown", e => {
+  if (lb && lb.isConnected) {
+    if (e.key === "Escape") lbClose();
+    else if (e.key === "ArrowRight") lbShow(lbIdx + 1);
+    else if (e.key === "ArrowLeft") lbShow(lbIdx - 1);
+    return;
+  }
+  const img = e.target.closest && e.target.closest("img.zoomable");
+  if (img && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); lbOpen(img); }
+});
+markZoomable();
+
+/* =========================================================
    SAYFA GEÇİŞİ — site içi bağlantılarda sayfayı yeniden yüklemek yerine
    sadece içeriği değiştirir; böylece müzik kesilmez.
    Dosyayı çift tıklayıp açınca (file://) tarayıcı buna izin vermez,
@@ -349,8 +425,10 @@ if (location.protocol !== "file:" && window.fetch && window.DOMParser && history
     [...document.body.children].forEach(el => { if (!keep(el)) el.remove(); });
     [...doc.body.children].forEach(el => { if (el.tagName !== "SCRIPT") document.body.insertBefore(document.adoptNode(el), player); });
     if (push) history.pushState({}, "", url);
+    lbClose();
     chrome();
     tickCountdown();
+    markZoomable();
     document.documentElement.classList.remove("has-vid");
     placeVideo();
     const hash = new URL(url, location.href).hash;
