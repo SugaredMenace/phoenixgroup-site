@@ -748,7 +748,7 @@ async function opMapInit() {
       const pin = L.marker([mk.y, mk.x], { title: done ? mk.id + " " + mk.name : "?", icon: L.divIcon({ className: "om-pin om-" + mk.s, html: `<span style="--c:${done && /^#[0-9a-f]{3,8}$/i.test(mk.color || "") ? mk.color : "#ff6b1a"}">${escH(done ? mk.id : "?")}</span>`, iconSize: null }) }).addTo(grp);
       pin.phase = mk.phase;
       const ph = btn ? btn.querySelector(".om-ph-t").textContent : "";
-      pin.bindPopup(`<div class="om-pop"><div class="om-pop-k">${escH(ph)}${mk.kind ? " · " + escH(mk.kind) : ""}</div><div class="om-pop-t">${escH(done ? mk.name : "Konum gizli")}</div>${done && mk.note ? `<p class="om-pop-x">${escH(mk.note)}</p>` : ""}${link ? `<a href="${link.href}">Faz sayfasına git →</a>` : ""}</div>`);
+      pin.bindPopup(`<div class="om-pop"><div class="om-pop-k">${escH(ph)}${mk.kind ? " · " + escH(mk.kind) : ""}</div>${done && mk.group ? `<div class="om-pop-g">${escH(mk.group)}</div>` : ""}<div class="om-pop-t">${escH(done ? mk.name : "Konum gizli")}</div>${done && mk.note ? `<p class="om-pop-x">${escH(mk.note)}</p>` : ""}${link ? `<a href="${link.href}">Faz sayfasına git →</a>` : ""}</div>`);
       pins[mk.id] = pin;
     });
     // faz filtresi: listede faza tıklayınca haritada yalnızca o fazın işaretleri kalır; tekrar tıklayınca hepsi döner
