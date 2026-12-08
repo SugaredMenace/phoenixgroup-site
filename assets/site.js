@@ -460,7 +460,7 @@ document.addEventListener("click", e => {
    (operatör sayfalarındaki bayrak, rütbe nişanı ve kurs rozetleri) hariç.
    Ok tuşları: önceki/sonraki fotoğraf · Esc veya dışarı tıklama: kapat
    ========================================================= */
-const ZOOM_SKIP = ".no-zoom, a, button, #site-header, .foot, #phx-player, #phx-gate, #phx-vid, #phx-lb, .hero";
+const ZOOM_SKIP = ".no-zoom, a, button, #site-header, .foot, #phx-player, #phx-gate, #phx-vid, #phx-lb, .hero, .op-map";
 function markZoomable() {
   document.querySelectorAll("img").forEach(img => {
     if (img.classList.contains("zoomable") || img.closest(ZOOM_SKIP)) return;
@@ -647,6 +647,84 @@ document.addEventListener("keydown", e => {
 });
 document.addEventListener("click", e => { if (e.target.closest && e.target.closest("#phx-search .sr-item")) setTimeout(searchClose, 0); });
 
+
+/* =========================================================
+   OPERASYON HARİTASI — Plan Ops (atlas.plan-ops.fr) harita karoları, Leaflet ile.
+   Sayfada .op-map varsa Leaflet'i yükler; koordinatlar Plan Ops'un metre sistemiyle aynıdır.
+   Faz işaretleri derleme sırasında over/opmaps.json'dan gelir.
+   ========================================================= */
+let leafletP = null;
+window.__phxMaps = window.__phxMaps || [];
+function loadLeaflet() {
+  if (window.L && L.map) return Promise.resolve();
+  if (leafletP) return leafletP;
+  leafletP = new Promise((ok, fail) => {
+    const css = document.createElement("link");
+    css.rel = "stylesheet"; css.href = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css";
+    document.head.appendChild(css);
+    const js = document.createElement("script");
+    js.src = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";
+    js.onload = ok; js.onerror = fail;
+    document.head.appendChild(js);
+  });
+  return leafletP;
+}
+function opMapsCleanup() { window.__phxMaps.forEach(m => { try { m.remove(); } catch (e) {} }); window.__phxMaps = []; }
+async function opMapInit() {
+  const secs = [...document.querySelectorAll(".op-map:not(.ready)")];
+  if (!secs.length) return;
+  try { await loadLeaflet(); } catch (e) { return; }
+  secs.forEach(sec => {
+    sec.classList.add("ready");
+    const d = JSON.parse(sec.querySelector(".om-data").textContent), m = d.map, f = m.factor;
+    const el = sec.querySelector(".om-map");
+    const crs = L.extend({}, L.CRS.Simple, {
+      projection: L.Projection.LonLat,
+      transformation: new L.Transformation(f, 0, -f, m.tileSize),
+      scale: z => Math.pow(2, z), zoom: s => Math.log(s) / Math.LN2,
+      distance: (a, b) => Math.hypot(b.lng - a.lng, b.lat - a.lat), infinite: true
+    });
+    const pad = m.size * 0.02, edge = [[-pad, -pad], [m.size + pad, m.size + pad]];
+    const map = L.map(el, { crs, minZoom: m.minZoom, maxZoom: m.maxZoom + 2, zoomSnap: 0.25, zoomDelta: 0.5, scrollWheelZoom: false, maxBounds: edge, maxBoundsViscosity: 1 });
+    window.__phxMaps.push(map);
+    const tiles = L.tileLayer(m.tiles, {
+      tileSize: m.tileSize, maxNativeZoom: m.maxZoom, noWrap: true, bounds: [[0, 0], [m.size, m.size]],
+      attribution: `${m.attribution} · <a href="${m.source}" target="_blank" rel="noopener">Plan Ops</a>`
+    }).addTo(map);
+    // karo yüklenemezse: önce yedek sunucu, sonra PNG
+    tiles.on("tileerror", e => {
+      const t = e.tile, n = +(t.dataset.retry || 0);
+      if (n === 0) { t.dataset.retry = 1; t.src = t.src.replace("//atlas.plan-ops.fr", "//de.atlas.plan-ops.fr"); }
+      else if (n === 1) { t.dataset.retry = 2; t.src = t.src.replace(/\.webp$/, ".png"); }
+    });
+    const v = d.view;
+    // harita kutuyu tamamen doldursun: en uzak yakınlaştırma, haritanın kutudan küçük kalmayacağı seviye
+    const fitW = () => Math.floor(Math.log2(el.clientWidth / ((m.size + 2 * pad) * f)) * 4) / 4;
+    map.setMinZoom(Math.max(m.minZoom, fitW()));
+    map.on("resize", () => map.setMinZoom(Math.max(m.minZoom, fitW())));
+    if (v) map.fitBounds([[v.y, v.x], [v.y + v.h, v.x + v.w]]); else map.setView([m.size / 2, m.size / 2], 2);
+    const zoomCls = () => el.classList.toggle("z-far", map.getZoom() < 2.5);
+    map.on("zoomend", zoomCls); zoomCls();
+    d.towns.forEach(([n, x, y]) => L.marker([y, x], { interactive: false, keyboard: false, icon: L.divIcon({ className: "om-town", html: `<span>${escH(n)}</span>`, iconSize: null }) }).addTo(map));
+    const pins = {};
+    d.markers.forEach(mk => {
+      const link = sec.querySelector(`[data-ph="${mk.phase}"]`);
+      const done = mk.s === "done";
+      const pin = L.marker([mk.y, mk.x], { title: mk.id + " " + mk.name, icon: L.divIcon({ className: "om-pin om-" + mk.s, html: `<span style="--c:${done && /^#[0-9a-f]{3,8}$/i.test(mk.color || "") ? mk.color : "#ff6b1a"}">${escH(done ? mk.id : "?")}</span>`, iconSize: null }) }).addTo(map);
+      const ph = link ? link.querySelector(".om-ph-t").textContent : "";
+      pin.bindPopup(`<div class="om-pop"><div class="om-pop-k">${escH(ph)}${mk.kind ? " · " + escH(mk.kind) : ""}</div><div class="om-pop-t">${escH(done ? mk.name : "Konum gizli")}</div>${done && mk.note ? `<p class="om-pop-x">${escH(mk.note)}</p>` : ""}${link ? `<a href="${link.href}">Faz sayfasına git →</a>` : ""}</div>`);
+      pins[mk.id] = pin;
+    });
+    sec.querySelectorAll(".om-go").forEach(b => b.addEventListener("click", () => {
+      const p = pins[b.dataset.mk]; if (!p) return;
+      map.flyTo(p.getLatLng(), Math.max(map.getZoom(), 4), { duration: .6 }); setTimeout(() => p.openPopup(), 650);
+    }));
+    // fare tekerleği sayfayı kaydırsın; haritaya tıklayınca yakınlaştırma açılır
+    map.on("click focus", () => { map.scrollWheelZoom.enable(); el.classList.add("active"); });
+    el.addEventListener("mouseleave", () => { map.scrollWheelZoom.disable(); el.classList.remove("active"); });
+  });
+}
+opMapInit();
 /* =========================================================
    SAYFA GEÇİŞİ — site içi bağlantılarda sayfayı yeniden yüklemek yerine
    sadece içeriği değiştirir; böylece müzik kesilmez.
@@ -668,10 +746,12 @@ if (location.protocol !== "file:" && window.fetch && window.DOMParser && history
     [...doc.body.children].forEach(el => { if (el.tagName !== "SCRIPT") document.body.insertBefore(document.adoptNode(el), player); });
     lbClose();
     searchClose();
+    opMapsCleanup();
     chrome();
     tickCountdown();
     markZoomable();
     docInit();
+    opMapInit();
     document.documentElement.classList.remove("has-vid");
     placeVideo();
     const hash = new URL(url, location.href).hash;
