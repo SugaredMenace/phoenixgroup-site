@@ -106,21 +106,23 @@
 .faq details[open] summary::after{transform:rotate(45deg)}
 .faq details>div{padding:0 0 18px;color:#d8d2c8}
 .faq ul{margin:0;padding-left:20px}
-/* S.S.S. görseli: sol sütunu soruların yüksekliği boyunca tamamen kaplar, kenarlarda ince bir geçiş */
-.faq{align-items:stretch}
-.faq>div:first-child{display:flex;flex-direction:column}
-.faq-art{flex:1;min-height:320px;margin-top:24px;background:url(images/faq-figur.jpg) 50% 20%/cover no-repeat;
-  -webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent),linear-gradient(180deg,transparent,#000 6%,#000 90%,transparent);
-  -webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent),linear-gradient(180deg,transparent,#000 6%,#000 90%,transparent);mask-composite:intersect}
-@media(max-width:860px){.faq{grid-template-columns:minmax(0,1fr)}.faq-art{flex:none;min-height:0;aspect-ratio:1260/1080;max-width:520px;width:100%;margin:12px auto 0}}
+/* S.S.S. görseli: bölümün sol yarısını ekran kenarından sorulara kadar, tam yükseklikte kaplar */
+#sss{position:relative;overflow:hidden}
+#sss .faq{position:relative;z-index:1}
+#sss h2{text-shadow:0 2px 18px rgba(0,0,0,.8)}
+.faq-bg{position:absolute;left:0;top:0;bottom:0;width:calc((100% - min(1180px, 100% - 2 * max(5vw, 16px))) / 2 + min(1180px, 100% - 2 * max(5vw, 16px)) * .36);
+  background:url(images/faq-figur.webp) 62% 30%/cover no-repeat;
+  -webkit-mask-image:linear-gradient(90deg,#000 62%,transparent),linear-gradient(180deg,transparent,#000 10%,#000 90%,transparent);-webkit-mask-composite:source-in;
+  mask-image:linear-gradient(90deg,#000 62%,transparent),linear-gradient(180deg,transparent,#000 10%,#000 90%,transparent);mask-composite:intersect}
+@media(max-width:860px){.faq{grid-template-columns:minmax(0,1fr)}.faq-bg{width:100%;bottom:auto;height:340px;background-position:50% 25%;
+  -webkit-mask-image:linear-gradient(180deg,#000 55%,transparent);mask-image:linear-gradient(180deg,#000 55%,transparent)}.faq-space{min-height:230px}}
 </style>
 <section class="band alt" id="sss">
+  <div class="faq-bg" role="img" aria-label="Gece görüş gözlüklü Phoenix Group operatörü"></div>
   <div class="wrap faq">
+    <div class="faq-space" aria-hidden="true"></div>
     <div>
       <h2>S.S.S.</h2>
-      <div class="faq-art" role="img" aria-label="Gece görüş gözlüklü Phoenix Group operatörü"></div>
-    </div>
-    <div>
       <details><summary>Güncel konseptiniz nedir?</summary>
         <div><ul><li>Şu anda 2035 NATO Joint Task Force (JTF) konseptini oynuyoruz.</li></ul></div></details>
       <details><summary>Katılım şartları nelerdir?</summary>
