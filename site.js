@@ -332,10 +332,11 @@ document.addEventListener("click", e => {
 
 /* =========================================================
    FOTOĞRAF BÜYÜTME — bağlantısı olmayan fotoğraflara tıklayınca tam ekran açar.
-   Bağlantılı fotoğraflar (kartlar vb.), logo, menü ve alt bilgi hariç.
+   Bağlantılı fotoğraflar (kartlar vb.), logo, menü, alt bilgi ve "no-zoom" işaretliler
+   (operatör sayfalarındaki bayrak, rütbe nişanı ve kurs rozetleri) hariç.
    Ok tuşları: önceki/sonraki fotoğraf · Esc veya dışarı tıklama: kapat
    ========================================================= */
-const ZOOM_SKIP = "a, button, #site-header, .foot, #phx-player, #phx-gate, #phx-vid, #phx-lb, .hero";
+const ZOOM_SKIP = ".no-zoom, a, button, #site-header, .foot, #phx-player, #phx-gate, #phx-vid, #phx-lb, .hero";
 function markZoomable() {
   document.querySelectorAll("img").forEach(img => {
     if (img.classList.contains("zoomable") || img.closest(ZOOM_SKIP)) return;
