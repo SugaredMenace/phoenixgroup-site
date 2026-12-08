@@ -194,7 +194,7 @@ html.gated{overflow:hidden}
 
 /* ---------- Arka plan videosu ---------- */
 #phx-vid{position:fixed;inset:0;z-index:99;overflow:hidden;pointer-events:none;container-type:size;
-  background:url(../images/hero.png) center/cover,#0b0b0c;transition:opacity .6s}
+  background:url(../images/hero.webp) center/cover,#0b0b0c;transition:opacity .6s}
 #phx-vid iframe{position:absolute;top:50%;left:50%;border:0;transform:translate(-50%,-50%) scale(1.12);
   width:max(100cqw,177.78cqh);height:max(100cqh,56.25cqw);opacity:0;transition:opacity 1s}
 #phx-vid.playing iframe{opacity:1}
@@ -573,13 +573,17 @@ html.lb-open{overflow:hidden}
 .om-src{font:500 11px var(--mono);letter-spacing:.08em;color:var(--muted)}
 .om-src a{color:var(--muted)}
 .om-body{display:grid;grid-template-columns:minmax(0,1fr) 300px;border:1px solid var(--line);background:var(--panel)}
-.om-map{position:relative;height:560px;background:#a9aaa2;border-right:1px solid var(--line)}
+.om-map{position:relative;z-index:0;isolation:isolate;height:560px;background:#a9aaa2;border-right:1px solid var(--line)}
 .om-hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:500;font:500 11px var(--mono);letter-spacing:.1em;padding:6px 10px;background:rgba(11,11,12,.8);color:var(--ink);pointer-events:none;transition:opacity .3s}
 .om-map.active .om-hint{opacity:0}
 .om-list{list-style:none;margin:0;padding:0;overflow:auto;max-height:560px}
 .om-ph{border-bottom:1px solid var(--line)}
-.om-ph>a{display:grid;grid-template-columns:30px 1fr;column-gap:12px;row-gap:2px;padding:14px 16px 8px;color:var(--ink);text-decoration:none}
-.om-ph>a:hover .om-ph-t{color:var(--or)}
+.om-ph{position:relative}
+.om-ph-btn{display:grid;grid-template-columns:30px 1fr;column-gap:12px;row-gap:2px;width:100%;padding:14px 16px 8px;background:none;border:0;color:var(--ink);text-align:left;cursor:pointer;font:inherit}
+.om-ph-btn:hover .om-ph-t{color:var(--or)}
+.om-ph.on{background:#1b1b1e;box-shadow:inset 3px 0 0 var(--or)}
+.om-ph-link{display:inline-block;margin:0 0 6px 58px;font:500 10px var(--mono);letter-spacing:.1em;color:var(--muted);text-decoration:none}
+.om-ph-link:hover{color:var(--or)}
 .om-num{grid-row:span 2;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 12px var(--mono);border:2px solid #4a4a50;box-sizing:border-box;color:var(--muted)}
 .om-done .om-num{background:var(--or);border-color:var(--or);color:#140800}
 .om-next .om-num{border:2px dashed var(--or);color:var(--ink)}

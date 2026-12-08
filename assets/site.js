@@ -79,7 +79,7 @@ const header = document.getElementById("site-header");
 if (header) {
   header.className = "top";
   header.innerHTML = `<div class="wrap">
-    <a class="brand" href="${R("index.html")}"><img src="${R("images/logo.png")}" alt="" onerror="this.remove()">PHOENIX GROUP</a>
+    <a class="brand" href="${R("index.html")}"><img src="${R("images/logo.webp")}" alt="" onerror="this.remove()">PHOENIX GROUP</a>
     <button class="burger" type="button" aria-label="Menüyü aç"><span></span></button>
     <ul class="menu">${NAV.map(item).join("")}<li class="srch"><button class="search-btn" type="button" aria-label="Sitede ara (Ctrl+K)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg><span>Ara</span><kbd>Ctrl K</kbd></button></li></ul></div>`;
   header.querySelector(".search-btn").addEventListener("click", () => { header.classList.remove("show"); searchOpen(); });
@@ -186,7 +186,7 @@ if (!document.getElementById("phx-player")) {
     <div class="eqp-panel" id="eqp-panel" role="region" aria-label="Phoenix Radyo">
       ${src ? `
       <div class="eqp-head">
-        <img class="eqp-art" src="${R("images/logo.png")}" alt="">
+        <img class="eqp-art" src="${R("images/logo.webp")}" alt="">
         <div class="eqp-meta"><div class="eqp-title">Phoenix Radyo</div><div class="eqp-artist">Yükleniyor…</div></div>
       </div>
       <div class="eqp-prog"><span class="eqp-t0">0:00</span><div class="eqp-track" role="slider" tabindex="0" aria-label="Şarkıda ilerle" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="eqp-fill"></div></div><span class="eqp-t1">0:00</span></div>
@@ -243,7 +243,7 @@ if (!document.getElementById("phx-player")) {
     };
 
     // --- arayüz ---
-    const art = s => (s && (s.artwork_url || (s.user && s.user.avatar_url)) || R("images/logo.png")).replace("-large.", "-t300x300.");
+    const art = s => (s && (s.artwork_url || (s.user && s.user.avatar_url)) || R("images/logo.webp")).replace("-large.", "-t300x300.");
     const renderList = () => {
       $(".eqp-list").innerHTML = sounds.map((s, i) => `<li><button type="button" data-i="${i}" class="${i === cur ? "on" : ""}" ${i === cur ? 'aria-current="true"' : ""}>
         <span class="eqp-n">${i === cur ? BARS(3) : String(i + 1).padStart(2, "0")}</span>
@@ -405,7 +405,7 @@ if (!document.getElementById("phx-gate") && GIRIS_EKRANI && !enteredRecently()) 
       const gate = document.createElement("div");
       gate.id = "phx-gate";
       gate.innerHTML = `<button type="button" aria-label="Siteye gir">
-          <img src="${R("images/logo.png")}" alt="" onerror="this.remove()">
+          <img src="${R("images/logo.webp")}" alt="" onerror="this.remove()">
           <strong>PHOENIX GROUP</strong>
           <span>Girmek için tıkla</span></button>`;
       document.body.appendChild(gate);
@@ -706,17 +706,33 @@ async function opMapInit() {
     const zoomCls = () => el.classList.toggle("z-far", map.getZoom() < 2.5);
     map.on("zoomend", zoomCls); zoomCls();
     d.towns.forEach(([n, x, y]) => L.marker([y, x], { interactive: false, keyboard: false, icon: L.divIcon({ className: "om-town", html: `<span>${escH(n)}</span>`, iconSize: null }) }).addTo(map));
-    const pins = {};
+    const pins = {}, groups = {};
     d.markers.forEach(mk => {
-      const link = sec.querySelector(`[data-ph="${mk.phase}"]`);
+      const link = sec.querySelector(`a.om-ph-link[data-ph="${mk.phase}"]`);
+      const btn = sec.querySelector(`.om-ph-btn[data-ph="${mk.phase}"]`);
       const done = mk.s === "done";
-      const pin = L.marker([mk.y, mk.x], { title: mk.id + " " + mk.name, icon: L.divIcon({ className: "om-pin om-" + mk.s, html: `<span style="--c:${done && /^#[0-9a-f]{3,8}$/i.test(mk.color || "") ? mk.color : "#ff6b1a"}">${escH(done ? mk.id : "?")}</span>`, iconSize: null }) }).addTo(map);
-      const ph = link ? link.querySelector(".om-ph-t").textContent : "";
+      const grp = groups[mk.phase] || (groups[mk.phase] = L.featureGroup().addTo(map));
+      const pin = L.marker([mk.y, mk.x], { title: done ? mk.id + " " + mk.name : "?", icon: L.divIcon({ className: "om-pin om-" + mk.s, html: `<span style="--c:${done && /^#[0-9a-f]{3,8}$/i.test(mk.color || "") ? mk.color : "#ff6b1a"}">${escH(done ? mk.id : "?")}</span>`, iconSize: null }) }).addTo(grp);
+      pin.phase = mk.phase;
+      const ph = btn ? btn.querySelector(".om-ph-t").textContent : "";
       pin.bindPopup(`<div class="om-pop"><div class="om-pop-k">${escH(ph)}${mk.kind ? " · " + escH(mk.kind) : ""}</div><div class="om-pop-t">${escH(done ? mk.name : "Konum gizli")}</div>${done && mk.note ? `<p class="om-pop-x">${escH(mk.note)}</p>` : ""}${link ? `<a href="${link.href}">Faz sayfasına git →</a>` : ""}</div>`);
       pins[mk.id] = pin;
     });
+    // faz filtresi: listede faza tıklayınca haritada yalnızca o fazın işaretleri kalır; tekrar tıklayınca hepsi döner
+    let active = null;
+    const allBounds = () => { const b = L.latLngBounds([]); Object.values(groups).forEach(g => b.extend(g.getBounds())); return b; };
+    const setPhase = (ph, fly = true) => {
+      active = ph;
+      Object.entries(groups).forEach(([k, g]) => { if (!ph || k === ph) { if (!map.hasLayer(g)) g.addTo(map); } else map.removeLayer(g); });
+      sec.querySelectorAll(".om-ph-btn").forEach(b => { const on = b.dataset.ph === ph; b.setAttribute("aria-pressed", on); b.closest(".om-ph").classList.toggle("on", on); });
+      map.closePopup();
+      const b = ph ? (groups[ph] ? groups[ph].getBounds() : null) : allBounds();
+      if (fly && b && b.isValid()) map.flyToBounds(b.pad(0.25), { maxZoom: 4.5, duration: .6 });
+    };
+    sec.querySelectorAll(".om-ph-btn").forEach(b => b.addEventListener("click", () => setPhase(active === b.dataset.ph ? null : b.dataset.ph)));
     sec.querySelectorAll(".om-go").forEach(b => b.addEventListener("click", () => {
       const p = pins[b.dataset.mk]; if (!p) return;
+      if (active && active !== p.phase) setPhase(p.phase, false);
       map.flyTo(p.getLatLng(), Math.max(map.getZoom(), 4), { duration: .6 }); setTimeout(() => p.openPopup(), 650);
     }));
     // fare tekerleği sayfayı kaydırsın; haritaya tıklayınca yakınlaştırma açılır
