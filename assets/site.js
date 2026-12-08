@@ -510,6 +510,7 @@ function lbOpen(img) {
   if (!lb) {
     lb = document.createElement("div");
     lb.id = "phx-lb";
+    lb.setAttribute("data-lenis-prevent", "");
     lb.setAttribute("role", "dialog");
     lb.setAttribute("aria-modal", "true");
     lb.setAttribute("aria-label", "Büyütülmüş fotoğraf");
@@ -528,6 +529,7 @@ function lbOpen(img) {
   lbBack = img;
   lbShow(Math.max(0, lbList.indexOf(img)));
   document.documentElement.classList.add("lb-open");
+  if (lenis) lenis.stop();
   // büyütülmüşken arka plan videosunu durdur (akıcılık için), kapanınca devam ettir
   const bv = document.querySelector("#phx-vid video");
   lb.dataset.resume = bv && !bv.paused ? "1" : "";
@@ -541,6 +543,7 @@ function lbClose() {
   lb.classList.remove("in");
   if (lb.dataset.resume) { const bv = document.querySelector("#phx-vid video"); if (bv) bv.play().catch(() => {}); lb.dataset.resume = ""; }
   document.documentElement.classList.remove("lb-open");
+  if (lenis) lenis.start();
   lb.remove();
   if (lbBack && lbBack.isConnected) lbBack.focus({ preventScroll: true });
 }
@@ -645,6 +648,8 @@ async function searchOpen() {
   if (document.getElementById("phx-search")) return;
   const el = document.createElement("div");
   el.id = "phx-search";
+  el.setAttribute("data-lenis-prevent", "");
+  if (lenis) lenis.stop();
   el.innerHTML = `<div class="sr-box" role="dialog" aria-modal="true" aria-label="Sitede ara">
     <label class="sr-in"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
       <input type="search" placeholder="Sitede ara…" aria-label="Arama" autocomplete="off" spellcheck="false"><kbd>ESC</kbd></label>
@@ -659,7 +664,7 @@ async function searchOpen() {
   await searchLoad();
   searchRun(inp.value);
 }
-function searchClose() { const el = document.getElementById("phx-search"); if (el) el.remove(); }
+function searchClose() { const el = document.getElementById("phx-search"); if (el) { el.remove(); if (lenis) lenis.start(); } }
 document.addEventListener("keydown", e => {
   const open = document.getElementById("phx-search");
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); open ? searchClose() : searchOpen(); return; }
@@ -769,6 +774,58 @@ async function opMapInit() {
   });
 }
 opMapInit();
+
+/* =========================================================
+   YUMUŞAK KAYDIRMA — Lenis (fare tekerleğinde ataletli, animasyonlu kaydırma)
+   Dokunmatik ekranlarda ve "hareketi azalt" ayarında tarayıcının kendi kaydırması kalır.
+   Kendi içinde kayan alanlar (harita, arama, büyütme, menü) data-lenis-prevent ile hariç.
+   ========================================================= */
+let lenis = null;
+function lenisInit() {
+  if (lenis || matchMedia("(prefers-reduced-motion: reduce)").matches || matchMedia("(hover: none)").matches) return;
+  const js = document.createElement("script");
+  js.src = "https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js";
+  js.onload = () => {
+    if (!window.Lenis) return;
+    lenis = new Lenis({ duration: 1.15, easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: true });
+    const raf = time => { lenis.raf(time); requestAnimationFrame(raf); };
+    requestAnimationFrame(raf);
+    lenis.on("scroll", () => { if (!docTick) { docTick = true; requestAnimationFrame(docUpdate); } });
+  };
+  document.head.appendChild(js);
+}
+function scrollPrevent() {
+  document.querySelectorAll(".om-map, .om-list, .toc, #phx-search, #phx-lb, .menu, .sub, #phx-player").forEach(el => el.setAttribute("data-lenis-prevent", ""));
+}
+// sayfa içi bağlantılar (#...) animasyonlu kaysın
+document.addEventListener("click", e => {
+  const a = e.target.closest && e.target.closest('a[href*="#"]');
+  if (!a || a.pathname !== location.pathname || !a.hash || a.hash === "#") return;
+  const target = document.getElementById(decodeURIComponent(a.hash.slice(1)));
+  if (!target) return;
+  e.preventDefault();
+  if (lenis) lenis.scrollTo(target, { offset: -68, duration: 1.4 });
+  else target.scrollIntoView({ behavior: "smooth" });
+  history.replaceState(null, "", a.hash);
+});
+lenisInit();
+scrollPrevent();
+
+/* Kaydırırken beliren bölümler: ekrana girince hafifçe yukarı kayarak görünür */
+let rvObs = null;
+function revealInit() {
+  if (!("IntersectionObserver" in window)) return;
+  document.documentElement.classList.add("rv-on");
+  if (!rvObs) rvObs = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add("rv-in"); rvObs.unobserve(en.target); } }), { rootMargin: "0px 0px -8% 0px", threshold: .08 });
+  document.querySelectorAll("main .gs-sec, .band:not(.hero):not(:first-of-type) .wrap > *, .op-map, .phase-step, .brief, .dossier, .dos-courses, .media-sec").forEach(el => {
+    if (el.classList.contains("rv")) return;
+    const r = el.getBoundingClientRect();
+    if (r.top < innerHeight * .92) return;          // ilk ekranda görünenler animasyonsuz
+    el.classList.add("rv"); rvObs.observe(el);
+  });
+}
+revealInit();
+
 /* =========================================================
    SAYFA GEÇİŞİ — site içi bağlantılarda sayfayı yeniden yüklemek yerine
    sadece içeriği değiştirir; böylece müzik kesilmez.
@@ -800,7 +857,10 @@ if (location.protocol !== "file:" && window.fetch && window.DOMParser && history
     placeVideo();
     const hash = new URL(url, location.href).hash;
     const target = hash && document.getElementById(decodeURIComponent(hash.slice(1)));
-    target ? target.scrollIntoView() : window.scrollTo(0, 0);
+    if (lenis) { lenis.resize(); lenis.scrollTo(target || 0, { immediate: true, offset: target ? -68 : 0 }); }
+    else target ? target.scrollIntoView() : window.scrollTo(0, 0);
+    scrollPrevent();
+    revealInit();
   }
   document.addEventListener("click", e => {
     const a = e.target.closest("a[href]");

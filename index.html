@@ -17,7 +17,7 @@
 
 <!-- ============ HERO ============ -->
 <style>
-.hero{position:relative;min-height:min(86vh,760px);display:grid;place-items:center;text-align:center;padding:80px max(5vw,16px);overflow:hidden;
+.hero{position:relative;min-height:calc(100vh - 68px);min-height:calc(100svh - 68px);display:grid;place-items:center;text-align:center;padding:80px max(5vw,16px);overflow:hidden;
   background:linear-gradient(180deg,rgba(11,11,12,.35),var(--bg) 95%),url(images/hero.webp) center/cover,radial-gradient(ellipse at 50% 30%,#3a1606,#0b0b0c 70%)}
 .hero::before{content:"";position:absolute;left:50%;top:38%;width:min(70vw,620px);aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(255,107,26,.35),transparent 65%);animation:glow 5s ease-in-out infinite alternate}
 @keyframes glow{to{opacity:.55;transform:translate(-50%,-50%) scale(1.08)}}
@@ -26,6 +26,11 @@
 .hero h1{font-size:clamp(44px,8vw,96px);letter-spacing:.04em;margin-bottom:.2em}
 .hero .lead{font-size:clamp(17px,2vw,20px);color:#d8d2c8;margin:0 auto 32px}
 .hero .acts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.scroll-cue{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;color:#d8d2c8;text-decoration:none;font:500 11px var(--mono);letter-spacing:.24em;z-index:1}
+.scroll-cue:hover{color:var(--or)}
+.scroll-cue svg{animation:cue 1.8s ease-in-out infinite}
+@keyframes cue{0%,100%{transform:translateY(0);opacity:.6}50%{transform:translateY(6px);opacity:1}}
+@media(prefers-reduced-motion:reduce){.scroll-cue svg{animation:none}}
 .facts{display:flex;gap:clamp(20px,5vw,56px);justify-content:center;flex-wrap:wrap;margin-top:48px;color:var(--muted);font-size:14px}
 .facts b{display:block;font-family:var(--head);font-size:26px;color:var(--ink);font-weight:500}
 </style>
@@ -34,14 +39,13 @@
     <img class="logo" src="images/logo.webp" alt="Phoenix Group logosu" onerror="this.remove()">
     <p style="color:var(--or);font-weight:700;margin:0 auto 8px">HOŞ GELDİNİZ</p>
     <h1>PHOENIX GROUP</h1>
-    <div class="acts">
-      <a class="btn" href="https://discord.gg/E3cv2ky9TG" target="_blank" rel="noopener">DISCORD</a>
-    </div>
   </div>
+  <a class="scroll-cue" href="#siradaki" aria-label="Aşağı kaydır: sıradaki operasyon">AŞAĞI KAYDIR
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></a>
 </section>
 
 <!-- ============ SIRADAKİ OPERASYON + GÜNCEL KONSEPT ============ -->
-<section class="band op-band">
+<section class="band op-band" id="siradaki" style="scroll-margin-top:68px">
   <div class="wrap">
     <div class="nextop">
       <div class="nextop-info">
