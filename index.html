@@ -1,0 +1,227 @@
+@ -1,226 +0,0 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PHOENIX GROUP</title>
+<meta name="claude:search" content="Phoenix Group adlı Türk Arma 3 CO-OP topluluğunun web sitesi. Topluluğu, CO-OP oyun tarzını, görevi, sık sorulan soruları, kampanyaları ve örnek operasyon videolarını tanıtır, Discord'a katılma bağlantısı verir. Siyah zemin üzerine turuncu vurgulu, klan veya oyun topluluğu sitesi.">
+<meta name="description" content="Phoenix Group — yarı ciddi Türk Arma 3 CO-OP topluluğu. Her hafta operasyon, farklı dönem ve savaş konseptleri.">
+<link rel="icon" href="images/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header id="site-header"></header>
+
+<!-- ============ HERO ============ -->
+<style>
+.hero{position:relative;min-height:min(86vh,760px);display:grid;place-items:center;text-align:center;padding:80px max(5vw,16px);overflow:hidden;
+  background:linear-gradient(180deg,rgba(11,11,12,.35),var(--bg) 95%),url(images/hero.png) center/cover,radial-gradient(ellipse at 50% 30%,#3a1606,#0b0b0c 70%)}
+.hero::before{content:"";position:absolute;left:50%;top:38%;width:min(70vw,620px);aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(255,107,26,.35),transparent 65%);animation:glow 5s ease-in-out infinite alternate}
+@keyframes glow{to{opacity:.55;transform:translate(-50%,-50%) scale(1.08)}}
+.hero>div{position:relative}
+.hero .logo{width:clamp(140px,22vw,230px);margin:0 auto 24px;filter:drop-shadow(0 10px 40px rgba(255,107,26,.45))}
+.hero h1{font-size:clamp(44px,8vw,96px);letter-spacing:.04em;margin-bottom:.2em}
+.hero .lead{font-size:clamp(17px,2vw,20px);color:#d8d2c8;margin:0 auto 32px}
+.hero .acts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.facts{display:flex;gap:clamp(20px,5vw,56px);justify-content:center;flex-wrap:wrap;margin-top:48px;color:var(--muted);font-size:14px}
+.facts b{display:block;font-family:var(--head);font-size:26px;color:var(--ink);font-weight:500}
+</style>
+<section class="hero">
+  <div>
+    <img class="logo" src="images/logo.png" alt="Phoenix Group logosu" onerror="this.remove()">
+    <p style="color:var(--or);font-weight:700;margin:0 auto 8px">HOŞ GELDİNİZ</p>
+    <h1>PHOENIX GROUP</h1>
+    <div class="acts">
+      <a class="btn" href="https://discord.gg/E3cv2ky9TG" target="_blank" rel="noopener">DISCORD</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SIRADAKİ OPERASYON + GÜNCEL KONSEPT ============ -->
+<section class="band op-band">
+  <div class="wrap">
+    <div class="nextop">
+      <div class="nextop-info">
+        <div class="eyebrow">SIRADAKİ OPERASYON</div>
+        <div class="nextop-when">Pazar · 19:00–21:00</div>
+        <div class="nextop-what">Ana operasyon — Operation Frostbite (Vidda)</div>
+      </div>
+      <div class="countdown" data-countdown aria-live="off">
+        <div><b data-u="d">--</b><span>GÜN</span></div>
+        <div><b data-u="h">--</b><span>SAAT</span></div>
+        <div><b data-u="m">--</b><span>DAKİKA</span></div>
+        <div><b data-u="s">--</b><span>SANİYE</span></div>
+      </div>
+      <a class="btn ghost" href="https://discord.gg/E3cv2ky9TG" target="_blank" rel="noopener">Discord'da katılım bildir</a>
+    </div>
+
+    <div class="eyebrow" style="margin-top:72px">GÜNCEL KONSEPT</div>
+    <article class="concept">
+      <a class="concept-img" href="campaign/2035/index.html" style="--img:url(../images/d5981a140c.png)" aria-label="2035 NATO JTF"></a>
+      <div class="concept-body">
+        <div class="tagrow"><span class="tag on">AKTİF</span><span class="tag">2035</span><span class="tag">NATO</span><span class="tag">ALTIS</span></div>
+        <h2>2035 NATO JTF</h2>
+        <p>NATO öncülüğünde, farklı müttefik ve ortak ülkelerden askerî unsurların katılımıyla çok uluslu bir Joint Task Force (JTF) kuruldu. Görev kuvvetinin temel amacı, CSAT'ın bölgedeki askerî yayılmasını sınırlandırmak, NATO'nun stratejik çıkarlarını korumak ve Altis'teki krizin kontrol altına alınmasını sağlamaktı.</p>
+        <div class="concept-links"><a href="campaign/2035/frostbite.html">Operation Frostbite (güncel) →</a><a href="campaign/2035/east-wind/index.html">Operation East Wind →</a><a href="campaign/2035/index.html">Konsepti incele →</a></div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ============ BİZ KİMİZ / CO-OP / MİSYON ============ -->
+<style>
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,40px)}
+.trio article{border-top:3px solid var(--or);padding-top:20px}
+.trio p{color:#d8d2c8}
+@media(max-width:860px){.trio{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="biz-kimiz">
+  <div class="wrap trio">
+    <article>
+      <h2>Biz Kimiz?</h2>
+      <p>Phoenix Group, Arma 3’te CO-OP ağırlıklı çeşitli konseptlerde deneyim kazanmış bir yönetim ekibi tarafından kurulmuş, Semi-Serious ciddiyetinde bir CO-OP sunucusudur. Daha önce farklı isimler ve unvanlar altında karşınıza çıkmış olabiliriz, ancak şu anki hedefimiz burada istikrarlı bir yapı oluşturmaktır. Konsept seçiminde belirli bir ülkeye, döneme veya orduya bağlı kalmak yerine, topluluğumuzun çoğunlukla ilgi duyduğu dönemleri ve savaşları temel alarak ilerlemeyi tercih ediyoruz. Haftada en az bir operasyon düzenliyor ve üyelerimizden bu günlerde katılım göstermelerini bekliyoruz.</p>
+    </article>
+    <article>
+      <h2>Nedir Bu CO-OP?</h2>
+      <p>Bilmeyenler için kısaca açıklamak gerekirse, CO-OP (Cooperative) modu, oyuncuların bir ekip olarak birlikte hareket edip yapay zekâya (AI) karşı senaryolu çatışmalara girdiği bir oyun modudur. Burada oyuncular kendi aralarında belirli roller üstlenir: Lider, Sıhhiye, Ağır Makineli, Piyade gibi sınıflar, her biri kendine özgü ekipman ve görevlerle oynanır. Örneğin, bir Sıhhiye daha az mühimmat taşıyıp ağırlıklı olarak tıbbi malzemeler bulundururken, bir Ağır Makineli askeri destek ateşi sağlamak için daha fazla cephane taşır.</p>
+      <p>Tüm düşmanları kontrol eden, senaryoyu yazan ve yöneten özel bir Zeus oyuncusu bulunur. Zeus, tıpkı bir Dungeons &amp; Dragons (D&amp;D) Dungeon Master’ı gibi oyunun gidişatını şekillendirir. Bazen düşman yapay zekânın kontrolünü ele alır, bazen telsiz üzerinden oyuncularla iletişime geçer. Kısacası, oynadığımız oyun bir tiyatro ise Zeus bu sahnenin yönetmenidir.</p>
+    </article>
+    <article>
+      <h2>Misyonumuz</h2>
+      <p>Amacımız, oyuncularımıza olumlu ve keyifli bir deneyim sunmaktır. Burada, belirli bir askeri grubun birebir taklidini yapmak veya ona dönüşmek gibi bir hedefimiz yok. Milsim gruplarının katı ciddiyetini benimsemek yerine, genel disiplini koruyarak oyuncu dostu bir ortam oluşturmayı önemsiyoruz. Topluluğun bölünmesine yol açabilecek konsept seçimi gibi durumlarda gerektiğinde yönlendirici kararlar alsak da, asıl hedefimiz can sıkıcı tartışmaları bir kenara bırakıp oyunumuza odaklanmaktır. Eğlenceyi ve ekip ruhunu ön planda tutarak, herkesin keyif alabileceği bir atmosfer yaratmaya çalışıyoruz.</p>
+    </article>
+  </div>
+</section>
+
+<!-- ============ S.S.S. ============ -->
+<style>
+.faq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:clamp(24px,4vw,64px);align-items:start}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:16px;padding:18px 0;font-weight:700;font-size:17px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--or);font-size:24px;line-height:1;transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details>div{padding:0 0 18px;color:#d8d2c8}
+.faq ul{margin:0;padding-left:20px}
+@media(max-width:860px){.faq{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band alt" id="sss">
+  <div class="wrap faq">
+    <div>
+      <h2>S.S.S.</h2>
+    </div>
+    <div>
+      <details><summary>Güncel konseptiniz nedir?</summary>
+        <div><ul><li>Şu anda 2035 NATO Joint Task Force (JTF) konseptini oynuyoruz.</li></ul></div></details>
+      <details><summary>Katılım şartları nelerdir?</summary>
+        <div><ul>
+          <li>18+ Yaşa sahip olmalısınız.</li>
+          <li>Türkçe anlayabilme ve akıcı bir şekilde konuşabilmeniz gerekmektedir.</li>
+          <li>Çalışan, fazla cızırtı yapmayan bir mikrofona sahip olmanız gerekmektedir. (Belirli bir seviyeye kadar tolere edilebilir.)</li>
+          <li>Düzenli olarak Pazar 19:00-21:00 operasyonlarına katılım göstermeniz gerekmektedir.</li>
+          <li>Geforce NOW gibi stream/cloud uygulamaları yerine kendi bilgisayarınızda yüklü olması gereklidir.</li>
+          <li>Terör örgütü üyesi veya herhangi bir örgütle bağınızın olmaması gereklidir.</li>
+        </ul></div></details>
+      <details><summary>Operasyonlar hangi gün ve saat kaçta?</summary>
+        <div><ul>
+          <li>Ana Operasyonlarımız, Pazar günü 19:00-21:00 arası nadiren de 22:00'a kadar uzayabilmektedir.</li>
+          <li>FUNOP günleri ise tamamen rastgele gelişir.</li>
+        </ul></div></details>
+      <details><summary>Başka bir Community'de oynuyorum, sizinle de oynayabilir miyim?</summary>
+        <div><ul><li>Evet oynayabilirsiniz, Pazar günleri 19:00-21:00 arası çakışma olmuyorsa bizim için sıkıntı yoktur.</li></ul></div></details>
+      <details><summary>Modlar kaç GB?</summary>
+        <div><ul><li>Şu anda güncel 2035 modlarımız 38GB boyutundadır.</li></ul></div></details>
+      <details><summary>Kullandığınız ana modlar nelerdir?</summary>
+        <div><ul>
+          <li>Silah ve zırh ana tabanı olarak JCA modlarını kullanıyoruz.</li>
+          <li>Medikal modlarda ACE ve KAT medical kullanıyoruz. Modların ayarları standart milsim unitlerine göre biraz daha kolay seviyededir, KAT Medical'de sadece Pharmacy, Breathing ve Airways kullanıyoruz.</li>
+        </ul></div></details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CAMPAIGNLER ============ -->
+<style>
+.camps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:28px}
+.camp{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.camp .img{aspect-ratio:16/9}
+.camp .txt{padding:24px;flex:1;display:flex;flex-direction:column}
+.camp p{color:#d8d2c8}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 18px;padding:0;list-style:none}
+.tags li{padding:4px 10px;border:1px solid var(--line);border-radius:99px;font-size:13px;color:var(--muted)}
+.tags li.now{border-color:var(--or);color:var(--or)}
+.camp .credit{font-size:13px;color:var(--muted);margin-top:auto}
+.vids{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:20px}
+.vid{aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;border:1px solid var(--line)}
+.vid iframe{width:100%;height:100%;border:0}
+@media(max-width:800px){.camps,.vids{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="campaignler">
+  <div class="wrap">
+    <h2>CAMPAIGNLER</h2>
+    <div class="camps">
+      <article class="camp">
+        <div class="img" style="--img:url(../images/campaign.jpg)"></div>
+        <div class="txt">
+          <h3>ANA CAMPAIGN</h3>
+          <p>SSCB'in giderek güçlenmesi ve NATO devletlerine ve özellikle Kuzey Baltik ülkelerinde komşu ülkelerine karşı tehlike olmasından sonra Kuzey Ülkeleri NATO'ya katılmaya karar verdi. Bu netice dolayısıyla Finlandiya olası bir savaşa karşı kendini hazırladı.</p>
+          <p style="margin-bottom:6px;font-weight:700">Şu ana kadar yaptığımız konseptler:</p>
+          <ul class="tags">
+            <li>1970-1990 Sovyet Spetsnaz</li><li>1990-2006 USMC</li><li>WW2</li><li>PMC</li>
+            <li>1980 Finlandiya</li><li>S.T.A.L.K.E.R.</li><li class="now">2035 NATO Task Force (Güncel)</li>
+          </ul>
+        </div>
+      </article>
+      <article class="camp">
+        <div class="img" style="--img:url(../images/funop.png)"></div>
+        <div class="txt">
+          <h3>FUNOP CAMPAIGN</h3>
+          <p>Ana Campaign dışında farklı konseptlerde genelde tek seferlik veya birkaç operasyon serisi kafasında yapılan, ciddiyetin pek olmadığı adı üstünde Eğlence Operasyonları.</p>
+          <p>Şu ana kadar genelde Zombi Kıyameti, Police Department, Clone Wars, Sci-Fi Uzay PMC tarzında denedik.</p>
+          <p class="credit">artwork maade by C3lta_</p>
+        </div>
+      </article>
+    </div>
+
+    <h3 style="margin-top:56px">ÖRNEK OPERASYONLAR</h3>
+    <div class="vids">
+      <div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/3YcfTsATB1c" title="Arma 3 Operasyon: Çöl Kılıcı" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+      <div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/lA3wLqv3gpc" title="Arma 3 Fun-Op Cocainum" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ KATIL ============ -->
+<style>
+.join{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.jcard{position:relative;min-height:280px;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:28px;border:1px solid var(--line)}
+.jcard h2{font-size:clamp(26px,3.4vw,36px)}
+.jcard p{color:#d8d2c8}
+.jcard .btn{align-self:flex-start}
+@media(max-width:800px){.join{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band alt" id="katil">
+  <div class="wrap join">
+    <div class="jcard" style="--img:url(../images/discord.jpg);--c1:#3b2a8a">
+      <h2>ARAMIZA KATILMAK MI İSTİYORSUN?</h2>
+      <a class="btn" href="https://discord.gg/E3cv2ky9TG" target="_blank" rel="noopener">DISCORD</a>
+    </div>
+    <div class="jcard" style="--img:url(../images/units.png);--c1:#5a2a0c">
+      <h2>ARMA 3 UNITS SAYFASI</h2>
+      <a class="btn ghost" href="https://units.arma3.com/unit/phoenix-community" target="_blank" rel="noopener">ARMA 3 UNITS</a>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-block:48px">
+  <img src="images/amblem.png" alt="Phoenix Group amblemi" style="width:min(240px,50vw);margin:0 auto" loading="lazy">
+</section>
+
+<footer id="site-footer"></footer>
+<script src="assets/site.js"></script>
+</body>
+</html>
