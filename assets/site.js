@@ -46,7 +46,10 @@ const NAV = [
     ["Sugar","Hades","Skif","Belali","Maekan","Sanitater","Rommel","Marty","Nova","Oliver","Tubedis","Pompur","Snake","Dream"]
       .map(n => ({ t: n, h: "operatorler/" + n.toLowerCase() + ".html" }))
   },
-  { t: "Medya", h: "medya/index.html" }
+  { t: "Medya", h: "medya/index.html" },
+  { t: "Atölye", h: "atolye/klavye.html", sub: [
+    { t: "Tuş Profili", h: "atolye/klavye.html" }
+  ]}
 ];
 window.PHX_NAV = NAV;
 
@@ -703,6 +706,14 @@ function loadLeaflet() {
   return leafletP;
 }
 function opMapsCleanup() { window.__phxMaps.forEach(m => { try { m.remove(); } catch (e) {} }); window.__phxMaps = []; }
+/* Tuş profili editörü (Atölye) — sayfada .kb-app varsa editör betiğini yükler */
+let kbP = null;
+function kbInit() {
+  const el = document.querySelector(".kb-app:not([data-ready])");
+  if (!el) return;
+  kbP = kbP || new Promise((ok, no) => { const s = document.createElement("script"); s.src = R("files/klavye/klavye.js"); s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+  kbP.then(() => window.PHX_KB.init(el)).catch(() => { el.textContent = "Editör yüklenemedi."; });
+}
 async function opMapInit() {
   const secs = [...document.querySelectorAll(".op-map:not(.ready)")];
   if (!secs.length) return;
@@ -774,6 +785,7 @@ async function opMapInit() {
   });
 }
 opMapInit();
+kbInit();
 
 /* =========================================================
    YUMUŞAK KAYDIRMA — Lenis (fare tekerleğinde ataletli, animasyonlu kaydırma)
@@ -893,6 +905,7 @@ if (location.protocol !== "file:" && window.fetch && window.DOMParser && history
     markZoomable();
     docInit();
     opMapInit();
+    kbInit();
     faqInit();
     document.documentElement.classList.remove("has-vid");
     placeVideo();
