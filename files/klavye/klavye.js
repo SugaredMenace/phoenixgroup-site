@@ -295,12 +295,12 @@ function render() {
       <button data-preset="vanilla">Vanilla</button><button data-preset="fps">Modern FPS</button>
       ${S.own ? '<button data-preset="own">Kendi profilim</button>' : ""}
     </div>
-    <label class="kb-up btn ghost"><input type="file" multiple accept=".Arma3Profile" hidden>Kendi profilimi yükle</label>
+    <button class="kb-up btn ghost">Kendi profilimi yükle</button>
     <div class="kb-seg kb-lay" role="group" aria-label="Klavye düzeni"><button data-lay="tr">TR-Q</button><button data-lay="us">US</button></div>
     <div class="kb-seg" role="group" aria-label="Eylem dili"><button data-lang="tr">TR</button><button data-lang="en">EN</button></div>
     <button class="btn kb-dl">Profili indir (.zip)</button>
   </div>
-  <p class="kb-own-info">${S.own ? `Yüklenen profil: <b>${esc(S.own.name)}</b> — indirdiğin zip'te sadece tuşlar değişir; grafik, zorluk ve CBA ayarların aynen kalır.` :
+  <p class="kb-own-info">${S.own ? `Yüklenen profil: <b>${esc(S.own.name)}</b> — indirdiğin zip'te sadece tuşlar değişir; grafik, zorluk ve CBA ayarların aynen kalır.${S.own.missing ? ' <span class="kb-warn">' + S.own.missing + ' dosyası bulunamadı; onun yerine hazır profilinki kullanılacak.</span>' : ''}` :
     "İstersen önce kendi profil dosyalarını yükle: o zaman indirdiğin dosyada sadece tuşların değişir, diğer ayarların korunur."}</p>
   <div class="kb-stage">
     <div class="kb-tools">
@@ -327,7 +327,6 @@ function render() {
 
 function wire() {
   $(".kb-q", root).addEventListener("input", e => { S.q = e.target.value; paintList(); });
-  $(".kb-up input", root).addEventListener("change", e => loadOwn([...e.target.files]));
 }
 function onClick(e) {
   const t = e.target.closest("button,[data-key],[data-act]"); if (!t || !root.contains(t)) return;
@@ -344,6 +343,7 @@ function onClick(e) {
   if (t.dataset.filter) { S.filter = t.dataset.filter; paintList(); paintSeg(); return; }
   if (t.dataset.key) { S.sel = t.dataset.key; paintKeys(); paintSide(); return; }
   if (t.classList.contains("kb-dl")) { download(); return; }
+  if (t.classList.contains("kb-up")) { ownOpen(); return; }
   const act = t.closest("[data-act]");
   if (act && t.dataset.op) {
     const id = act.dataset.act, op = t.dataset.op;
@@ -509,21 +509,65 @@ document.addEventListener("click", e => {
 });
 
 /* ---------- Kendi profilini yükleme ---------- */
+function ownOpen() {
+  const m = document.createElement("div"); m.className = "kb-modal";
+  m.innerHTML = `<div class="kc-win km-win" role="dialog" aria-label="Kendi profilini yükle">
+    <button class="km-x" aria-label="Kapat">×</button>
+    <p class="kc-t">Kendi profilini yükle</p>
+    <label class="km-drop"><input type="file" accept=".zip,.Arma3Profile" multiple hidden>
+      <b>Profil .zip dosyasını buraya sürükle</b><span>ya da tıklayıp seç</span></label>
+    <p class="km-err" hidden></p>
+    <ol class="km-steps">
+      <li><b>Arma 3'ü kapat.</b> Oyun açıkken profil dosyaları güncel olmayabilir.</li>
+      <li><b>Belgeler\\Arma 3 - Other Profiles\\</b> klasörünü aç.</li>
+      <li>Kendi profilinin klasörüne (profil adınla aynı isimde) <b>sağ tıkla</b> → <b>Gönder → Sıkıştırılmış (zip) klasör</b>. Windows 11'de: <b>ZIP dosyasına sıkıştır</b>.</li>
+      <li>Oluşan .zip dosyasını buraya sürükle.</li>
+    </ol>
+    <div class="km-warn"><b>Dikkat:</b> Klasörün <u>kendisini</u> zip'le; içindekileri başka bir yere kopyalayıp taşıma, dosya adlarını değiştirme. Orijinal klasörün olduğu gibi yerinde kalsın — editör sadece zip'i okur, hiçbir şeyi sunucuya göndermez.
+      <br>Profil klasörünü <b>Other Profiles</b>'da bulamıyorsan ana profilin <b>Belgeler\\Arma 3\\</b> içindedir: oradaki <b>.Arma3Profile</b> ve <b>.vars.Arma3Profile</b> dosyalarını birlikte seçip yükleyebilirsin.</div>
+  </div>`;
+  document.body.appendChild(m);
+  const close = () => { m.remove(); document.removeEventListener("keydown", esc_); };
+  const esc_ = e => { if (e.key === "Escape") close(); };
+  document.addEventListener("keydown", esc_);
+  m.addEventListener("click", e => { if (e.target === m || e.target.closest(".km-x")) close(); });
+  const drop = m.querySelector(".km-drop"), err = m.querySelector(".km-err");
+  const take = async files => {
+    err.hidden = true; drop.classList.add("busy");
+    try { await loadOwn(files); close(); }
+    catch (x) { err.textContent = x.message; err.hidden = false; }
+    drop.classList.remove("busy");
+  };
+  drop.querySelector("input").addEventListener("change", e => take([...e.target.files]));
+  ["dragenter", "dragover"].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add("over"); }));
+  ["dragleave", "drop"].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove("over"); }));
+  drop.addEventListener("drop", e => take([...e.dataTransfer.files]));
+}
+// files: File listesi (.zip ya da iki profil dosyası)
 async function loadOwn(files) {
-  const prof = files.find(f => /\.Arma3Profile$/i.test(f.name) && !/\.vars\.Arma3Profile$/i.test(f.name));
-  const vars = files.find(f => /\.vars\.Arma3Profile$/i.test(f.name));
-  if (!prof && !vars) return alert("Profil klasöründeki .Arma3Profile ve .vars.Arma3Profile dosyalarını seç.");
-  const fname = (prof || vars).name.replace(/(\.vars)?\.Arma3Profile$/i, "");
-  const own = { fname, name: b2u(unescape(fname)), binds: {} };
+  let list = files.map(f => ({ name: f.name, path: f.name, text: () => f.text(), buf: () => f.arrayBuffer() }));
+  const zf = files.find(f => /\.zip$/i.test(f.name));
+  if (zf) {
+    await loadZip();
+    const z = await JSZip.loadAsync(zf);
+    list = Object.values(z.files).filter(e => !e.dir && !/(^|\/)Saved\//i.test(e.name)).map(e => ({ name: e.name.split("/").pop(), path: e.name, text: () => e.async("string"), buf: () => e.async("arraybuffer") }));
+  }
+  const isVars = n => /\.vars\.Arma3Profile$/i.test(n);
+  const profs = list.filter(f => /\.Arma3Profile$/i.test(f.name) && !isVars(f.name));
+  if (!profs.length && !list.some(f => isVars(f.name)))
+    throw new Error(zf ? "Bu zip'te Arma profil dosyası yok. Profil klasörünün kendisini zip'lediğinden emin ol." : "Profil dosyası bulunamadı (.Arma3Profile / .vars.Arma3Profile).");
+  const prof = profs[0], base = (prof ? prof.name : list.find(f => isVars(f.name)).name).replace(/(\.vars)?\.Arma3Profile$/i, "");
+  const vars = list.find(f => isVars(f.name) && f.name.toLowerCase() === (base + ".vars.Arma3Profile").toLowerCase()) || list.find(f => isVars(f.name));
+  const own = { fname: base, name: b2u(unescape(base)), binds: {} };
   try {
     if (prof) { own.prof = await prof.text(); Object.assign(own.binds, profRead(own.prof)); }
     if (vars) {
-      own.vars = await vars.arrayBuffer(); const reg = regRead(rapLoad(own.vars));
+      own.vars = await vars.buf(); const reg = regRead(rapLoad(own.vars));
       for (const k in reg) own.binds["c:" + k] = cbaClean(reg[k]);
     }
-  } catch (err) { return alert("Dosya okunamadı: " + err.message); }
+  } catch (x) { throw new Error("Dosya okunamadı: " + x.message); }
+  own.missing = !prof ? ".Arma3Profile" : !vars ? ".vars.Arma3Profile" : "";
   S.own = own;
-  if (!prof || !vars) alert((prof ? ".vars" : ".Arma3Profile") + " dosyası seçilmedi; o dosya için hazır profil kullanılacak.");
   render(); resetState("own"); paint();
 }
 
@@ -586,12 +630,14 @@ function readme(name, n, own, tpl) {
     "PHOENIX GROUP — ARMA 3 TUŞ PROFİLİ", "",
     own ? "Bu zip senin kendi profilinden üretildi. Sadece tuş atamaların değişti; grafik, zorluk, kimlik ve CBA ayarların aynen duruyor."
         : "Başlangıç düzeni: " + (tpl === "fps" ? "Modern FPS" : "Vanilla") + ". Bu yeni bir profil olarak gelir (grafik ve zorluk ayarları da bu profildekilerdir).", "",
-    "KURULUM", "1) Arma 3'ü kapat.", "2) Şu klasörü aç:  Belgeler\\Arma 3 - Other Profiles\\",
-    own ? "3) Kendi profil klasörünü (" + n + ") yedekle, sonra bu zip'teki " + n + " klasörünün içindekileri onun üzerine kopyala (üzerine yaz)."
+    "KURULUM", "1) Arma 3'ü kapat.",
+    own ? "2) Kendi profil klasörünü aç:  Belgeler\\Arma 3 - Other Profiles\\" + n + "\\   (ana profilinse: Belgeler\\Arma 3\\)"
+        : "2) Şu klasörü aç:  Belgeler\\Arma 3 - Other Profiles\\",
+    own ? "3) Bu zip'teki " + n + " klasörünün içindeki iki dosyayı (" + n + ".Arma3Profile ve " + n + ".vars.Arma3Profile) oraya kopyala ve 'üzerine yaz' de. Dosya adlarını değiştirme. Siteye yüklediğin zip senin yedeğin; sorun olursa onu geri açman yeterli."
         : "3) Bu zip'teki " + n + " klasörünü oraya kopyala.",
     own ? "4) Oyunu aç. Tuşların hazır." : "4) Oyunu aç, ana menüde Profil > " + name + " seç. İstersen sonra Profil menüsünden adını değiştirebilirsin.", "",
     "NOTLAR", "- Kilitli (zorunlu) tuşlar topluluk kuralıdır; editörde değiştirilemez.",
-    "- Bir şey ters giderse yedeklediğin klasörü geri koyman yeterli.",
+    own ? "- Bir şey ters giderse siteye yüklediğin zip'teki dosyaları geri koyman yeterli." : "- Bu yeni bir profil; eski profilin olduğu gibi duruyor.",
     "- Editör: Phoenix Group web sitesi > Atölye > Tuş Profili", ""].join(nl);
 }
 
