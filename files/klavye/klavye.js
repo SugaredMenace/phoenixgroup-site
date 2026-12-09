@@ -281,7 +281,7 @@ function init(el) {
   root.addEventListener("click", onClick);
   fetch(BASE + "data.json").then(r => r.json()).then(d => {
     D = d; D.actions.forEach(a => A[a.id] = a);
-    S = { preset: "vanilla", layer: "", ctx: "inf", filter: "imp", q: "", sel: null, own: null, open: {} };
+    S = { preset: "vanilla", layer: "", ctx: "inf", filter: "all", q: "", sel: null, own: null, open: {} };
     resetState(store.get("phx-kb-preset") || "vanilla"); loadDraft();
     LAYOUT = store.get("phx-kb-layout") || "tr"; LANG = store.get("phx-kb-lang") || "tr";
     render();
@@ -326,7 +326,7 @@ function render() {
 }
 
 function wire() {
-  $(".kb-q", root).addEventListener("input", e => { S.q = e.target.value; paintList(); });
+  $(".kb-q", root).addEventListener("input", e => { S.q = e.target.value; paintList(); paintKeys(); });
 }
 function onClick(e) {
   const t = e.target.closest("button,[data-key],[data-act]"); if (!t || !root.contains(t)) return;
@@ -340,7 +340,7 @@ function onClick(e) {
   if (t.dataset.lay) { LAYOUT = t.dataset.lay; store.set("phx-kb-layout", LAYOUT); paint(); return; }
   if (t.dataset.layer != null && t.closest(".kb-tools")) { S.layer = t.dataset.layer; paint(); return; }
   if (t.dataset.ctx) { S.ctx = t.dataset.ctx; paint(); return; }
-  if (t.dataset.filter) { S.filter = t.dataset.filter; paintList(); paintSeg(); return; }
+  if (t.dataset.filter) { S.filter = t.dataset.filter; paintList(); paintSeg(); paintKeys(); return; }
   if (t.dataset.key) { S.sel = t.dataset.key; paintKeys(); paintSide(); return; }
   if (t.classList.contains("kb-dl")) { download(); return; }
   if (t.classList.contains("kb-up")) { ownOpen(); return; }
@@ -358,7 +358,16 @@ function onClick(e) {
 }
 const keyFromTile = k => k[0] === "k" ? { k: +k.slice(1) } : k[0] === "m" ? { m: +k.slice(1) } : { w: +k.slice(1) };
 
-function visible(a) { return S.ctx === "all" || a.x === S.ctx; }
+// Alttaki liste filtresi (Önemli / Değiştirdiklerim / arama) klavyeye de uygulanır
+function passes(a) {
+  const q = low(S.q.trim());
+  if (q) return low(a.n + " " + (a.t || "") + " " + a.g + " " + (a.gt || "") + " " + a.id).includes(q) || S.binds[a.id].some(b => low(bName(b)) === q);
+  if (S.filter === "imp") return !!a.l;
+  if (S.filter === "imp1") return a.l === 1;
+  if (S.filter === "chg") return changed(a.id);
+  return true;
+}
+function visible(a) { return (S.ctx === "all" || a.x === S.ctx || !!S.q.trim() || S.filter !== "all") && passes(a); }
 // Seçili katmanda bir tuşa bağlı eylemler
 function onSlot(slot, layer, all) {
   const out = [];
@@ -417,13 +426,7 @@ function rowHTML(a) {
 }
 function paintList() {
   const q = low(S.q.trim());
-  let list = D.actions.filter(a => {
-    if (q) return low(a.n + " " + (a.t || "") + " " + a.g + " " + (a.gt || "") + " " + a.id).includes(q) || S.binds[a.id].some(b => low(bName(b)) === q);
-    if (S.filter === "imp") return a.l;
-    if (S.filter === "imp1") return a.l === 1;
-    if (S.filter === "chg") return changed(a.id);
-    return true;
-  });
+  let list = D.actions.filter(passes);
   const groups = new Map();
   list.forEach(a => { if (!groups.has(a.g)) groups.set(a.g, []); groups.get(a.g).push(a); });
   const keys = [...groups.keys()].sort((x, y) => score(groups.get(y)) - score(groups.get(x)) || x.localeCompare(y, "tr"));

@@ -451,6 +451,7 @@ document.addEventListener("click", e => {
   const chip = e.target.closest("[data-filter]");
   if (!chip) return;
   const root = chip.closest("[data-roster]"), f = chip.dataset.filter;
+  if (!root) return;
   root.querySelectorAll("[data-filter]").forEach(c => { const on = c === chip; c.classList.toggle("on", on); c.setAttribute("aria-pressed", on); });
   const show = { mvp: f === "all", cmd: f === "all" || f === "cmd", ops: ["all", "sgt", "cpl", "pfc"].includes(f), fng: f === "all" || f === "fng", res: f === "all" || f === "res" };
   root.querySelectorAll("[data-group]").forEach(g => { g.hidden = !show[g.dataset.group]; });
