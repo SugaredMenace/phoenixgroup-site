@@ -1,0 +1,25 @@
+# Siteye her push'ta Discord kanalına "Web sitesi güncellendi" duyurusu gönderir.
+# Gerekli: repo Settings → Secrets and variables → Actions → DISCORD_WEBHOOK (Discord webhook URL'si, sonuna /github EKLEMEDEN)
+name: Discord bildirimi
+on:
+  push:
+    branches: [main]
+jobs:
+  bildir:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Discord'a duyur
+        env:
+          WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          MSG: ${{ github.event.head_commit.message }}
+        run: |
+          if [ -z "$WEBHOOK" ]; then echo "DISCORD_WEBHOOK secret'ı tanımlı değil, duyuru atlanıyor."; exit 0; fi
+          jq -n --arg msg "$MSG" '{
+            username: "Phoenix Site",
+            embeds: [{
+              title: "🔥 Web sitesi güncellendi",
+              description: $msg,
+              url: "https://sugaredmenace.github.io/phoenixgroup-site/",
+              color: 16739098
+            }]
+          }' | curl -sS -f -H "Content-Type: application/json" -d @- "$WEBHOOK"
