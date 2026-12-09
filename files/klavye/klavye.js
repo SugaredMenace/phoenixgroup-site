@@ -581,23 +581,35 @@ function loadZip() {
   return zipP || (zipP = new Promise((ok, no) => { const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"; s.onload = ok; s.onerror = no; document.head.appendChild(s); }));
 }
 function download() {
-  if (S.own) return build(null);
-  const tpl = S.preset === "own" ? "vanilla" : S.preset;
+  const tpl = S.preset === "own" ? "vanilla" : S.preset, own = S.own;
   const box = $(".kb-cap", root); box.hidden = false;
+  const def = own ? own.name + " PHX" : (store.get("phx-kb-name") || D.files[tpl].name);
   box.innerHTML = `<div class="kc-win" role="dialog" aria-label="Profil adı">
     <p class="kc-t">Profil ismi ne olsun?</p>
-    <input class="kb-q kc-name" maxlength="32" value="${esc(store.get("phx-kb-name") || D.files[tpl].name)}" aria-label="Profil adı">
-    <p class="kc-n">Oyunda Profil menüsünde bu isimle görünür. Harf, rakam, boşluk, - ve _ kullanabilirsin.</p>
+    ${own ? `<div class="kc-choice">
+      <label><input type="radio" name="kc-mode" value="same" checked> <span><b>Kendi adı: ${esc(own.name)}</b><small>Mevcut profilinin üzerine yazarsın; oyunda aynı profil olarak açılır.</small></span></label>
+      <label><input type="radio" name="kc-mode" value="new"> <span><b>Yeni bir isim koy</b><small>Ayarlarınla birlikte yeni bir profil olur; eski profilin olduğu gibi kalır.</small></span></label>
+    </div>` : ""}
+    <input class="kb-q kc-name" maxlength="32" value="${esc(def)}" aria-label="Profil adı" ${own ? "hidden" : ""}>
+    <p class="kc-n kc-nhelp" ${own ? "hidden" : ""}>Oyunda Profil menüsünde bu isimle görünür. Harf, rakam, boşluk, - ve _ kullanabilirsin.</p>
     <div class="kc-btns"><button class="btn ghost" data-nm="no">Vazgeç</button><button class="btn" data-nm="ok">İndir</button></div></div>`;
-  const inp = box.querySelector(".kc-name"); inp.focus(); inp.select();
+  const inp = box.querySelector(".kc-name");
+  const mode = () => own ? box.querySelector("[name=kc-mode]:checked").value : "new";
+  box.querySelectorAll("[name=kc-mode]").forEach(r => r.onchange = () => {
+    const nw = mode() === "new"; inp.hidden = !nw; box.querySelector(".kc-nhelp").hidden = !nw; if (nw) { inp.focus(); inp.select(); }
+  });
+  if (!own) { inp.focus(); inp.select(); }
+  const close = () => { box.hidden = true; box.innerHTML = ""; };
   const go = () => {
+    if (mode() === "same") { close(); return build(null); }
     const n = inp.value.replace(/[^\p{L}\p{N} _-]/gu, "").replace(/\s+/g, " ").trim();
     if (!n) { inp.focus(); return; }
-    store.set("phx-kb-name", n); box.hidden = true; box.innerHTML = ""; build(n);
+    if (!own) store.set("phx-kb-name", n);
+    close(); build(n);
   };
   box.querySelector("[data-nm=ok]").onclick = go;
-  box.querySelector("[data-nm=no]").onclick = () => { box.hidden = true; box.innerHTML = ""; };
-  inp.onkeydown = e => { if (e.key === "Enter") go(); if (e.key === "Escape") box.querySelector("[data-nm=no]").click(); };
+  box.querySelector("[data-nm=no]").onclick = close;
+  inp.onkeydown = e => { if (e.key === "Enter") go(); if (e.key === "Escape") close(); };
 }
 async function build(pname) {
   const btn = $(".kb-dl", root); btn.disabled = true; const old = btn.textContent; btn.textContent = "Hazırlanıyor…";
@@ -606,7 +618,7 @@ async function build(pname) {
     const tpl = S.preset === "own" ? (store.get("phx-kb-preset") || "vanilla") : S.preset, f = D.files[tpl];
     const get = (p, bin) => fetch(BASE + f.dir + "/" + p).then(r => { if (!r.ok) throw new Error(p); return bin ? r.arrayBuffer() : r.text(); });
     const own = S.preset === "own" || S.own ? S.own : null;
-    const name = own ? own.name : pname;
+    const name = pname || own.name, renamed = !!(own && pname);
     const ptext = own && own.prof ? own.prof : await get(f.name + ".Arma3Profile");
     const vbuf = own && own.vars ? own.vars : await get(f.name + ".vars.Arma3Profile", true);
     const vb = {}, cb = {};
@@ -615,11 +627,11 @@ async function build(pname) {
     const rr = rapLoad(vbuf); regWrite(rr, cb); const outVars = rapDump(rr);
     // kontrol: yazdığımızı geri okuyup karşılaştır
     const back = regRead(rapLoad(outVars.buffer)); for (const k in cb) if (JSON.stringify(cbaClean(back[k])) !== JSON.stringify(cb[k])) throw new Error("Doğrulama başarısız: " + k);
-    const z = new JSZip(), fn = own ? own.fname : encodeURIComponent(name), dir = z.folder(fn);
+    const z = new JSZip(), fn = own && !pname ? own.fname : encodeURIComponent(name), dir = z.folder(fn);
     dir.file(fn + ".Arma3Profile", outProf);
     dir.file(fn + ".vars.Arma3Profile", outVars);
     if (!own) dir.file("Saved/steam/meta/cacheItems.map", await get("Saved/steam/meta/cacheItems.map", true));
-    z.file("BENIOKU.txt", readme(name, fn, !!own, tpl));
+    z.file("BENIOKU.txt", readme(name, fn, own ? (renamed ? "renamed" : "same") : "", tpl));
     const blob = await z.generateAsync({ type: "blob", compression: "DEFLATE" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
     a.download = "PHX_TusProfili_" + (own ? "Kendi" : tpl === "fps" ? "ModernFPS" : "Vanilla") + ".zip"; document.body.appendChild(a); a.click();
@@ -627,20 +639,21 @@ async function build(pname) {
   } catch (err) { alert("Profil hazırlanamadı: " + err.message); }
   btn.disabled = false; btn.textContent = old;
 }
-function readme(name, n, own, tpl) {
-  const nl = "\r\n";
+function readme(name, n, mode, tpl) {
+  const nl = "\r\n", same = mode === "same";
   return [
     "PHOENIX GROUP — ARMA 3 TUŞ PROFİLİ", "",
-    own ? "Bu zip senin kendi profilinden üretildi. Sadece tuş atamaların değişti; grafik, zorluk, kimlik ve CBA ayarların aynen duruyor."
-        : "Başlangıç düzeni: " + (tpl === "fps" ? "Modern FPS" : "Vanilla") + ". Bu yeni bir profil olarak gelir (grafik ve zorluk ayarları da bu profildekilerdir).", "",
+    mode === "same" ? "Bu zip senin kendi profilinden üretildi. Sadece tuş atamaların değişti; grafik, zorluk, kimlik ve CBA ayarların aynen duruyor."
+    : mode === "renamed" ? "Bu zip senin kendi profilinden, yeni bir isimle (" + name + ") üretildi. Ayarların aynen taşındı, sadece tuşlar değişti. Eski profilin olduğu gibi duruyor."
+    : "Başlangıç düzeni: " + (tpl === "fps" ? "Modern FPS" : "Vanilla") + ". Bu yeni bir profil olarak gelir (grafik ve zorluk ayarları da bu profildekilerdir).", "",
     "KURULUM", "1) Arma 3'ü kapat.",
-    own ? "2) Kendi profil klasörünü aç:  Belgeler\\Arma 3 - Other Profiles\\" + n + "\\   (ana profilinse: Belgeler\\Arma 3\\)"
-        : "2) Şu klasörü aç:  Belgeler\\Arma 3 - Other Profiles\\",
-    own ? "3) Bu zip'teki " + n + " klasörünün içindeki iki dosyayı (" + n + ".Arma3Profile ve " + n + ".vars.Arma3Profile) oraya kopyala ve 'üzerine yaz' de. Dosya adlarını değiştirme. Siteye yüklediğin zip senin yedeğin; sorun olursa onu geri açman yeterli."
-        : "3) Bu zip'teki " + n + " klasörünü oraya kopyala.",
-    own ? "4) Oyunu aç. Tuşların hazır." : "4) Oyunu aç, ana menüde Profil > " + name + " seç. İstersen sonra Profil menüsünden adını değiştirebilirsin.", "",
+    same ? "2) Kendi profil klasörünü aç:  Belgeler\\Arma 3 - Other Profiles\\" + n + "\\   (ana profilinse: Belgeler\\Arma 3\\)"
+         : "2) Şu klasörü aç:  Belgeler\\Arma 3 - Other Profiles\\",
+    same ? "3) Bu zip'teki " + n + " klasörünün içindeki iki dosyayı (" + n + ".Arma3Profile ve " + n + ".vars.Arma3Profile) oraya kopyala ve 'üzerine yaz' de. Dosya adlarını değiştirme. Siteye yüklediğin zip senin yedeğin; sorun olursa onu geri açman yeterli."
+         : "3) Bu zip'teki " + n + " klasörünü olduğu gibi oraya kopyala. Klasörün ve dosyaların adını değiştirme.",
+    same ? "4) Oyunu aç. Tuşların hazır." : "4) Oyunu aç, ana menüde Profil > " + name + " seç.", "",
     "NOTLAR", "- Kilitli (zorunlu) tuşlar topluluk kuralıdır; editörde değiştirilemez.",
-    own ? "- Bir şey ters giderse siteye yüklediğin zip'teki dosyaları geri koyman yeterli." : "- Bu yeni bir profil; eski profilin olduğu gibi duruyor.",
+    same ? "- Bir şey ters giderse siteye yüklediğin zip'teki dosyaları geri koyman yeterli." : "- Bu yeni bir profil; eski profilin olduğu gibi duruyor.",
     "- Editör: Phoenix Group web sitesi > Atölye > Tuş Profili", ""].join(nl);
 }
 

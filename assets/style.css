@@ -787,3 +787,9 @@ html.rv-on .rv.rv-in{opacity:1;transform:none}
 .km-steps li{margin-bottom:6px}
 .km-warn{margin-top:12px;padding:10px 12px;border-radius:8px;background:#2a1c10;border:1px solid #7a4a1a;font-size:13px;line-height:1.55}
 .kb-warn{color:#ffb36b}
+.kc-choice{display:grid;gap:8px;margin-bottom:12px}
+.kc-choice label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.kc-choice label:has(input:checked){border-color:var(--or);background:#ff6b1a10}
+.kc-choice input{accent-color:var(--or);margin-top:4px}
+.kc-choice span{display:flex;flex-direction:column;gap:2px;font-size:14px}
+.kc-choice small{color:var(--muted);font-size:12.5px}
