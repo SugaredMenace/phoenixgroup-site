@@ -55,9 +55,13 @@ window.PHX_NAV = NAV;
 
 // Sitenin kök adresi: site.js "assets/" klasöründe durduğu için bir üst klasör.
 // Tüm bağlantılar buna göre hesaplanır; hangi klasör derinliğinde olursa olsun doğru çalışır.
+if (location.protocol !== "file:" && /\.html$/.test(location.pathname) && !/\/404\.html$/.test(location.pathname))
+  history.replaceState(history.state, "", location.pathname.replace(/index\.html$/, "").replace(/\.html$/, "") + location.search + location.hash);
 const ROOT = new URL("../", (document.currentScript && document.currentScript.src) || location.href).href;
-const R = h => new URL(h, ROOT).href;
-const pathOf = u => new URL(u, location.href).pathname.replace(/index\.html$/, "");
+// Temiz adresler: "egitim/cqb.html" → "egitim/cqb", "egitim/index.html" → "egitim/" (GitHub Pages ikisini de sunar)
+const clean = h => h.replace(/(^|\/)index\.html(?=$|[?#])/, "$1").replace(/\.html(?=$|[?#])/, "");
+const R = h => new URL(location.protocol === "file:" ? h : (clean(h) || "./"), ROOT).href;
+const pathOf = u => new URL(u, location.href).pathname.replace(/index\.html$/, "").replace(/\.html$/, "");
 const isHere = h => pathOf(R(h)) === pathOf(location.href);
 let here = "";
 
@@ -886,7 +890,8 @@ faqInit();
    o zaman normal geçiş yapılır.
    ========================================================= */
 if (location.protocol !== "file:" && window.fetch && window.DOMParser && history.pushState) {
-  const sameSite = a => a.origin === location.origin && /(\.html|\/)$/i.test(a.pathname);
+  // site içi sayfa: .html, klasör (/) ya da uzantısız temiz adres; dosyalar (zip, png…) hariç
+  const sameSite = a => a.origin === location.origin && (/(\.html|\/)$/i.test(a.pathname) || !/\.[a-z0-9]{2,5}$/i.test(a.pathname.split("/").pop()));
   async function go(url, push) {
     let html;
     try { const r = await fetch(url); if (!r.ok) throw 0; html = await r.text(); }
