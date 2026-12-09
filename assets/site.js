@@ -18,7 +18,8 @@ const NAV = [
     { t: "Gece Operasyonları", h: "egitim/gece-operasyonlari.html" },
     { t: "Telsiz Eğitimi (ACRE2)", h: "egitim/telsiz-acre2.html" },
     { t: "Lojistik Kullanımı", h: "egitim/lojistik-kullanimi.html" },
-    { t: "Sinyal ve Renkler", h: "egitim/sinyal-ve-renkler.html" }
+    { t: "Sinyal ve Renkler", h: "egitim/sinyal-ve-renkler.html" },
+    { t: "Phoenix Nest", h: "phoenix-nest/index.html" }
   ]},
   { t: "Campaign'ler", h: "campaign/index.html", sub: [
     { t: "2035", h: "campaign/2035/index.html", sub: [
@@ -41,7 +42,6 @@ const NAV = [
     ]},
     { t: "Finnish Coastal Jaegers", h: "campaign/finnish-coastal-jaegers.html" }
   ]},
-  { t: "Phoenix Nest", h: "phoenix-nest/index.html" },
   { t: "Operatörler", h: "operatorler/index.html", sub:
     ["Sugar","Hades","Skif","Belali","Maekan","Sanitater","Rommel","Marty","Nova","Oliver","Tubedis","Pompur","Snake","Dream"]
       .map(n => ({ t: n, h: "operatorler/" + n.toLowerCase() + ".html" }))
