@@ -259,7 +259,15 @@ function resetState(p) {
   S.preset = p;
   const src = baseBinds(p);
   S.binds = {};
-  for (const a of D.actions) S.binds[a.id] = norm(a.id, a.lock || src[a.id] || (p === "own" ? D.presets.vanilla[a.id] : null) || []);
+  const tpl = p === "own" ? (store.get("phx-kb-preset") || "vanilla") : p;
+  S.fixed = [];
+  for (const a of D.actions) {
+    const mine = src[a.id] || (p === "own" ? D.presets[tpl][a.id] : null) || [];
+    let v = a.lock || mine;
+    if (a.req && !v.filter(x => isV(a.id) ? x : x[0]).length) v = D.presets[tpl][a.id] || [];
+    if (p === "own" && src[a.id] && JSON.stringify(v) !== JSON.stringify(src[a.id])) S.fixed.push(a);
+    S.binds[a.id] = norm(a.id, v);
+  }
   S.base = JSON.parse(JSON.stringify(S.binds));
 }
 const changed = id => JSON.stringify(denorm(id, S.binds[id])) !== JSON.stringify(denorm(id, S.base[id]));
@@ -285,7 +293,7 @@ function init(el) {
     resetState(store.get("phx-kb-preset") || "vanilla"); loadDraft();
     LAYOUT = store.get("phx-kb-layout") || "tr"; LANG = store.get("phx-kb-lang") || "tr";
     render();
-  }).catch(() => { root.innerHTML = '<p class="kb-loading">Veriler yüklenemedi. Sayfayı yenilemeyi dene.</p>'; });
+  }).catch(err => { console.error(err); root.innerHTML = "<p class=\"kb-loading\">Veriler yüklenemedi. Sayfayı yenilemeyi dene.</p>"; });
 }
 
 function render() {
@@ -311,6 +319,7 @@ function render() {
     <div class="kb-mouse" aria-label="Fare"></div>
     <div class="kb-legend">${Object.entries(FAM).map(([k, t]) => `<span class="f-${k}">${t}</span>`).join("")}<span class="lg-lock">Zorunlu</span><span class="lg-imp">Önemli</span></div>
   </div>
+  <details class="kb-conf"></details>
   <div class="kb-main">
     <aside class="kb-side"></aside>
     <section class="kb-list">
@@ -341,6 +350,15 @@ function onClick(e) {
   if (t.dataset.layer != null && t.closest(".kb-tools")) { S.layer = t.dataset.layer; paint(); return; }
   if (t.dataset.ctx) { S.ctx = t.dataset.ctx; paint(); return; }
   if (t.dataset.filter) { S.filter = t.dataset.filter; paintList(); paintSeg(); paintKeys(); return; }
+  if (t.dataset.assign) { capOpen(t.dataset.assign, -1); return; }
+  if (t.dataset.rec) { S.recTpl = t.dataset.rec; paintConf(); return; }
+  if (t.dataset.fix != null && t.closest(".kb-conf")) {
+    const list = S.fixList || [];
+    if (t.dataset.fix === "all") { for (let k = 0; k < 6; k++) { conflicts(); const f = S.fixMain.slice(); if (!f.length) break; f.forEach(fn => fn()); } }
+    else if (list[+t.dataset.fix]) list[+t.dataset.fix]();
+    saveDraft(); paint(); return;
+  }
+  if (t.dataset.show) { const [sl, ly] = t.dataset.show.split("|"); S.sel = sl; S.layer = ly; S.ctx = "inf"; paintSeg(); paintKeys(); paintSide(); $(".kb-stage", root).scrollIntoView({ behavior: "smooth", block: "start" }); return; }
   if (t.dataset.key) { S.sel = t.dataset.key; paintKeys(); paintSide(); return; }
   if (t.classList.contains("kb-dl")) { download(); return; }
   if (t.classList.contains("kb-up")) { ownOpen(); return; }
@@ -348,6 +366,7 @@ function onClick(e) {
   if (act && t.dataset.op) {
     const id = act.dataset.act, op = t.dataset.op;
     if (A[id].lock) return;
+    if (A[id].req && (op === "clear" || (op === "del" && S.binds[id].length <= 1))) return;
     if (op === "add") return capOpen(id, -1);
     if (op === "edit") return capOpen(id, +t.dataset.i);
     if (op === "del") S.binds[id].splice(+t.dataset.i, 1);
@@ -387,8 +406,73 @@ function paintSeg() {
   root.querySelectorAll("[data-ctx]").forEach(b => b.classList.toggle("on", b.dataset.ctx === S.ctx));
   root.querySelectorAll("[data-filter]").forEach(b => b.classList.toggle("on", b.dataset.filter === S.filter));
 }
-function paint() { paintSeg(); paintKeys(); paintSide(); paintList(); }
+function paint() { paintSeg(); paintKeys(); paintSide(); paintList(); paintConf(); }
 
+/* ---------- Çakışma kontrolü ---------- */
+// Tek oyunculu ya da Arma'nın kendi içinde çözdüğü eylemler uyarı üretmez
+const QUIET = /^v:(TimeInc|TimeDec|TeamSwitch|NetworkStats|Swim|Aim|ShowMap|HideMap|LockTarget|LockEmpty|RevealTarget|GunElev|Look|Zeroing|MoveUp|MoveDown|CloseContext|ActionInMap|ActionFreeLook)/;
+const keyId = b => slotOf(b) + "|" + layerOf(b);
+const isMod = a => !isV(a.id) || /Improved Melee|Enhanced Movement|Sniper Utils/.test(a.g);
+const recTpl = () => S.preset === "own" ? (S.recTpl || store.get("phx-kb-preset") || "vanilla") : S.preset;
+const rec = a => norm(a.id, a.lock || D.presets[recTpl()][a.id] || []);
+const sig = (id, bl) => JSON.stringify(denorm(id, bl.map(b => { const c = Object.assign({}, b); delete c.raw; return c; })).map(String).sort());
+function conflicts() {
+  const out = { err: [], warn: [], empty: [], diff: [] };
+  const fix = (f, main = true) => { S.fixList.push(f); if (main) S.fixMain.push(f); return S.fixList.length - 1; };
+  S.fixList = []; S.fixMain = [];
+  // IMS ile TacSalmon Dipçik aynı tuşta olmamalı
+  const bs = A["c:tacsalmon buttstroke$salmon_buttstroke"];
+  if (bs) {
+    const bb = S.binds[bs.id];
+    D.actions.filter(a => a.id.startsWith("v:WBK_IMS")).forEach(a => S.binds[a.id].forEach(y => {
+      if (bb.some(b => sameB(b, y))) out.err.push({ t: `${NM(bs)} ile Improved Melee System — ${NM(a)} aynı tuşta: ${bName(y)}. Dipçik basınca IMS saldırısı da çalışır.`,
+        show: keyId(y), fix: fix(() => { S.binds[a.id] = S.binds[a.id].filter(z => !sameB(z, y)); }), fl: `${NM(a)} tuşunu kaldır` });
+    }));
+  }
+  D.actions.forEach(a => {
+    if (a.lock || !(a.req || a.l === 1)) return;
+    const r = rec(a), has = S.binds[a.id].length, rn = r.map(bName).join(", ");
+    const apply = r.length ? fix(() => { S.binds[a.id] = JSON.parse(JSON.stringify(r)); }) : null;
+    if (!has && a.req) out.err.push({ t: `${NM(a)} atanmamış. Bu tuş zorunlu.`, act: a.id, fix: apply, fl: r.length ? "Öneriyi uygula: " + rn : "" });
+    else if (!has) out.empty.push({ a, fix: apply, rn });
+    else if (r.length && sig(a.id, S.binds[a.id]) !== sig(a.id, r)) out.diff.push({ a, fix: apply, rn });
+  });
+  const map = new Map();
+  for (const a of D.actions) {
+    if (a.x !== "inf" || QUIET.test(a.id) || a.lock) continue;
+    for (const b of S.binds[a.id]) { if (b.o || b.xmod) continue; const k = keyId(b); if (!map.has(k)) map.set(k, { b, acts: [] }); const e = map.get(k); if (!e.acts.includes(a)) e.acts.push(a); }
+  }
+  for (const [k, e] of map) {
+    const watched = e.acts.filter(a => a.l || changed(a.id));
+    if (!watched.length || e.acts.length < 2) continue;
+    const pairs = watched.flatMap(w => e.acts.filter(o => o !== w && o.g !== w.g && (isMod(w) || isMod(o))).map(o => [w, o]));
+    if (!pairs.length) continue;
+    const acts = [...new Set(pairs.flat())], drop = acts.filter(a => !a.l && !a.req);
+    out.warn.push({ k, b: e.b, acts, drop: drop.length && drop.length < acts.length ? fix(() => drop.forEach(a => { S.binds[a.id] = S.binds[a.id].filter(z => keyId(z) !== k); }), false) : null,
+      dl: drop.map(NM).join(", ") });
+  }
+  return out;
+}
+function paintConf() {
+  const el = $(".kb-conf", root); if (!el) return;
+  const c = conflicts(), nw = c.warn.length + c.empty.length + c.diff.length, n = c.err.length + nw, wasOpen = el.open;
+  const fixable = c.err.concat(c.empty, c.diff).filter(x => x.fix != null).length;
+  const fx = S.preset === "own" && S.fixed.length ? `<div class="cf-fix"><b>Profilinde topluluk kurallarına göre düzeltilenler (${S.fixed.length}):</b> ${S.fixed.slice(0, 12).map(a => esc(NM(a))).join(", ")}${S.fixed.length > 12 ? " …" : ""}</div>` : "";
+  const fb = (i, l) => i != null ? `<button class="kr-sm cf-fixb" data-fix="${i}">${esc(l || "Düzelt")}</button>` : "";
+  el.className = "kb-conf" + (c.err.length ? " has-err" : n ? " has-warn" : " ok");
+  el.innerHTML = `<summary><span>${c.err.length ? "⛔" : n ? "⚠" : "✓"} Çakışma kontrolü</span><span class="cf-cnt">${c.err.length ? c.err.length + " hata · " : ""}${nw ? nw + " uyarı" : c.err.length ? "" : "sorun yok"}</span></summary>
+    <div class="cf-body">
+    <div class="cf-top">${S.preset === "own" ? `<span>Öneriler şu düzene göre:</span><div class="kb-seg">${[["vanilla", "Vanilla"], ["fps", "Modern FPS"]].map(([k, t]) => `<button data-rec="${k}" class="${recTpl() === k ? "on" : ""}">${t}</button>`).join("")}</div>` : `<span>Öneriler: ${S.preset === "fps" ? "Modern FPS" : "Vanilla"} düzeni</span>`}
+      ${fixable ? `<button class="btn cf-all" data-fix="all">Hepsini düzelt (${fixable})</button>` : ""}</div>
+    ${fx}
+    ${c.err.map(x => `<div class="cf-row cf-err"><span>${esc(x.t)}</span><span class="cf-b">${x.show ? `<button class="kr-sm" data-show="${x.show}">Göster</button>` : ""}${fb(x.fix, x.fl)}</span></div>`).join("")}
+    ${c.empty.map(x => `<div class="cf-row cf-empty"><span>Atanmamış önemli tuş: <b>${esc(NM(x.a))}</b> <small>(${esc(GN(x.a))})</small></span><span class="cf-b">${fb(x.fix, "Öneriyi uygula: " + x.rn)}<button class="kr-sm" data-assign="${esc(x.a.id)}">Tuş ata</button></span></div>`).join("")}
+    ${c.diff.map(x => `<div class="cf-row cf-diff"><span>Önerilenden farklı: <b>${esc(NM(x.a))}</b> <small>(${esc(GN(x.a))})</small> — şu an ${esc(S.binds[x.a.id].map(bName).join(", "))}</span><span class="cf-b">${fb(x.fix, "Öneri: " + x.rn)}</span></div>`).join("")}
+    ${c.warn.map(x => `<div class="cf-row"><span><b>${esc(bName(x.b))}</b> — ${x.acts.map(a => esc(NM(a)) + ` <small>(${esc(GN(a))})</small>`).join(" ↔ ")}</span><span class="cf-b"><button class="kr-sm" data-show="${x.k}">Göster</button>${x.drop != null ? `<button class="kr-sm cf-fixb" data-fix="${x.drop}" title="${esc(x.dl)}">Diğerinden kaldır</button>` : ""}</span></div>`).join("")}
+    ${n ? '<p class="cf-n">Uyarılar her zaman sorun değildir: bazı tuşlar farklı durumlarda çalışır (örn. sadece ipteyken). "Hepsini düzelt" hataları ve öneri farklarını düzeltir; diğer çakışmalara sen karar verirsin.</p>' : '<p class="cf-n">Önemli tuşlarında ve değiştirdiklerinde çakışma yok.</p>'}</div>`;
+  el.open = wasOpen || !!c.err.length || !!S.confOpen;
+  S.confOpen = false;
+}
 function tileHTML(slot, label, style) {
   const acts = onSlot(slot, S.layer), a0 = acts[0];
   const cls = ["kb-k"]; if (a0) cls.push("f-" + a0.f, "has"); if (acts.some(a => a.l === 1)) cls.push("imp");
@@ -415,13 +499,13 @@ function paintSide() {
   side.innerHTML = `<h3>${esc(lay + slotLabel(S.sel))}</h3>` + (acts.length ? acts.map(rowHTML).join("") : "<p>Bu tuşa bağlı eylem yok.</p>");
 }
 function rowHTML(a) {
-  const bl = S.binds[a.id], lock = !!a.lock, ch = changed(a.id);
+  const bl = S.binds[a.id], lock = !!a.lock, ch = changed(a.id), last = a.req && bl.length <= 1;
   const pn = a.pn && a.pn[S.preset] ? a.pn[S.preset] : "";
   const note = [a.note, pn].filter(Boolean).join(" ");
-  return `<div class="kb-row${lock ? " lock" : a.l === 1 ? " imp" : ""}${ch ? " chg" : ""}" data-act="${esc(a.id)}">
-    <div class="kr-h"><span class="kr-n">${esc(NM(a))}</span><span class="kr-g">${esc(GN(a))}</span>${lock ? '<span class="kr-b b-lock">ZORUNLU</span>' : a.l === 1 ? '<span class="kr-b b-imp">ÖNEMLİ</span>' : ""}${ch ? '<span class="kr-b b-chg">DEĞİŞTİ</span>' : ""}</div>
-    <div class="kr-k">${bl.length ? bl.map((b, i) => `<span class="chip">${lock ? esc(bName(b)) : `<button data-op="edit" data-i="${i}" title="Değiştir">${esc(bName(b))}</button><button data-op="del" data-i="${i}" class="x" aria-label="Kaldır">×</button>`}</span>`).join("") : `<span class="chip none">${lock ? "Atama yok (kural)" : "Atanmamış"}</span>`}
-      ${lock ? "" : `<button data-op="add" class="kr-add" title="Tuş ekle">+ Tuş</button>${bl.length ? '<button data-op="clear" class="kr-sm">Temizle</button>' : ""}${ch ? '<button data-op="reset" class="kr-sm">↺ Geri al</button>' : ""}`}</div>
+  return `<div class="kb-row${lock ? " lock" : a.req ? " req" : a.l === 1 ? " imp" : ""}${ch ? " chg" : ""}" data-act="${esc(a.id)}">
+    <div class="kr-h"><span class="kr-n">${esc(NM(a))}</span><span class="kr-g">${esc(GN(a))}</span>${lock || a.req ? '<span class="kr-b b-lock">ZORUNLU</span>' : a.l === 1 ? '<span class="kr-b b-imp">ÖNEMLİ</span>' : ""}${ch ? '<span class="kr-b b-chg">DEĞİŞTİ</span>' : ""}</div>
+    <div class="kr-k">${bl.length ? bl.map((b, i) => `<span class="chip">${lock ? esc(bName(b)) : `<button data-op="edit" data-i="${i}" title="Değiştir">${esc(bName(b))}</button>${last ? "" : `<button data-op="del" data-i="${i}" class="x" aria-label="Kaldır">×</button>`}`}</span>`).join("") : `<span class="chip none">${lock ? "Atama yok (kural)" : "Atanmamış"}</span>`}
+      ${lock ? "" : `<button data-op="add" class="kr-add" title="Tuş ekle">+ Tuş</button>${bl.length && !a.req ? '<button data-op="clear" class="kr-sm">Temizle</button>' : ""}${ch ? '<button data-op="reset" class="kr-sm">↺ Geri al</button>' : ""}`}</div>
     ${note ? `<p class="kr-note">${esc(note)}</p>` : ""}</div>`;
 }
 function paintList() {
@@ -505,7 +589,7 @@ document.addEventListener("click", e => {
   if (t.dataset.cap === "no") return capClose();
   const c = S.cap, b = c.final; if (!b) return;
   if ($(".kb-cap [data-steal]", root) && $(".kb-cap [data-steal]", root).checked)
-    c.clash.forEach(x => { if (!x.lock) S.binds[x.id] = S.binds[x.id].filter(y => !sameB(y, b)); });
+    c.clash.forEach(x => { if (x.lock) return; const r = S.binds[x.id].filter(y => !sameB(y, b)); if (!x.req || r.length) S.binds[x.id] = r; });
   const bl = S.binds[c.id];
   if (c.idx >= 0) bl[c.idx] = b; else if (!bl.some(y => sameB(y, b))) bl.push(b);
   capClose(); saveDraft(); paint();
@@ -570,7 +654,7 @@ async function loadOwn(files) {
     }
   } catch (x) { throw new Error("Dosya okunamadı: " + x.message); }
   own.missing = !prof ? ".Arma3Profile" : !vars ? ".vars.Arma3Profile" : "";
-  S.own = own;
+  S.own = own; S.confOpen = true;
   render(); resetState("own"); paint();
 }
 
