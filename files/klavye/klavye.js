@@ -22,7 +22,9 @@ const DIK_US = {1:"Esc",2:"1",3:"2",4:"3",5:"4",6:"5",7:"6",8:"7",9:"8",10:"9",1
  81:"Num 3",82:"Num 0",83:"Num .",86:"<",87:"F11",88:"F12",156:"Num Enter",157:"R Ctrl",181:"Num /",183:"Print Screen",184:"R Alt",197:"Pause",
  199:"Home",200:"↑",201:"Page Up",203:"←",205:"→",207:"End",208:"↓",209:"Page Down",210:"Insert",211:"Delete",219:"L Win",220:"R Win",221:"Menu"};
 const DIK_TR = Object.assign({}, DIK_US, {12:"*",13:"-",26:"Ğ",27:"Ü",39:"Ş",40:"İ",41:"\"",43:",",51:"Ö",52:"Ç",53:"."});
-let LAYOUT = "tr";
+let LAYOUT = "tr", LANG = "tr";
+const NM = a => LANG === "tr" && a.t ? a.t : a.n;
+const GN = a => LANG === "tr" && a.gt ? a.gt : a.g;
 const dikName = d => (LAYOUT === "tr" ? DIK_TR : DIK_US)[d] || ("DIK " + d);
 const MOUSE = ["Sol Tık", "Sağ Tık", "Orta Tık", "Mouse 4", "Mouse 5", "Mouse 6", "Mouse 7", "Mouse 8"];
 const AXIS = ["Mouse ←", "Mouse →", "Mouse ↑", "Mouse ↓", "Tekerlek ↑", "Tekerlek ↓"];
@@ -281,7 +283,7 @@ function init(el) {
     D = d; D.actions.forEach(a => A[a.id] = a);
     S = { preset: "vanilla", layer: "", ctx: "inf", filter: "imp", q: "", sel: null, own: null, open: {} };
     resetState(store.get("phx-kb-preset") || "vanilla"); loadDraft();
-    LAYOUT = store.get("phx-kb-layout") || "tr";
+    LAYOUT = store.get("phx-kb-layout") || "tr"; LANG = store.get("phx-kb-lang") || "tr";
     render();
   }).catch(() => { root.innerHTML = '<p class="kb-loading">Veriler yüklenemedi. Sayfayı yenilemeyi dene.</p>'; });
 }
@@ -295,6 +297,7 @@ function render() {
     </div>
     <label class="kb-up btn ghost"><input type="file" multiple accept=".Arma3Profile" hidden>Kendi profilimi yükle</label>
     <div class="kb-seg kb-lay" role="group" aria-label="Klavye düzeni"><button data-lay="tr">TR-Q</button><button data-lay="us">US</button></div>
+    <div class="kb-seg" role="group" aria-label="Eylem dili"><button data-lang="tr">TR</button><button data-lang="en">EN</button></div>
     <button class="btn kb-dl">Profili indir (.zip)</button>
   </div>
   <p class="kb-own-info">${S.own ? `Yüklenen profil: <b>${esc(S.own.name)}</b> — indirdiğin zip'te sadece tuşlar değişir; grafik, zorluk ve CBA ayarların aynen kalır.` :
@@ -313,7 +316,7 @@ function render() {
     <section class="kb-list">
       <div class="kb-lhead">
         <input type="search" class="kb-q" placeholder="Eylem ara… (örn. kapı, telsiz, reload)" value="${esc(S.q)}">
-        <div class="kb-seg" role="group" aria-label="Liste filtresi">${[["imp", "Önemli + zorunlu"], ["chg", "Değiştirdiklerim"], ["all", "Tüm eylemler"]].map(([k, t]) => `<button data-filter="${k}">${t}</button>`).join("")}</div>
+        <div class="kb-seg" role="group" aria-label="Liste filtresi">${[["imp", "Önemli + zorunlu"], ["imp1", "Önemli"], ["chg", "Değiştirdiklerim"], ["all", "Tüm eylemler"]].map(([k, t]) => `<button data-filter="${k}">${t}</button>`).join("")}</div>
       </div>
       <div class="kb-groups" data-lenis-prevent></div>
     </section>
@@ -334,6 +337,7 @@ function onClick(e) {
     if (D.actions.some(a => changed(a.id)) && S.preset === "own" && !confirm("Yaptığın değişiklikler sıfırlanacak. Devam?")) return;
     resetState(t.dataset.preset); loadDraft(); store.set("phx-kb-preset", S.preset === "own" ? "vanilla" : S.preset); paint(); return;
   }
+  if (t.dataset.lang) { LANG = t.dataset.lang; store.set("phx-kb-lang", LANG); paint(); return; }
   if (t.dataset.lay) { LAYOUT = t.dataset.lay; store.set("phx-kb-layout", LAYOUT); paint(); return; }
   if (t.dataset.layer != null && t.closest(".kb-tools")) { S.layer = t.dataset.layer; paint(); return; }
   if (t.dataset.ctx) { S.ctx = t.dataset.ctx; paint(); return; }
@@ -368,6 +372,7 @@ function onSlot(slot, layer, all) {
 }
 function paintSeg() {
   root.querySelectorAll("[data-preset]").forEach(b => b.classList.toggle("on", b.dataset.preset === S.preset));
+  root.querySelectorAll("[data-lang]").forEach(b => b.classList.toggle("on", b.dataset.lang === LANG));
   root.querySelectorAll("[data-lay]").forEach(b => b.classList.toggle("on", b.dataset.lay === LAYOUT));
   root.querySelectorAll(".kb-tools [data-layer]").forEach(b => b.classList.toggle("on", b.dataset.layer === S.layer));
   root.querySelectorAll("[data-ctx]").forEach(b => b.classList.toggle("on", b.dataset.ctx === S.ctx));
@@ -381,8 +386,8 @@ function tileHTML(slot, label, style) {
   if (S.sel === slot) cls.push("sel"); if (acts.length > 1) cls.push("multi");
   const isMod = S.layer && slot === "k" + MODDIK[S.layer[0]];
   if (isMod) cls.push("held");
-  return `<button class="${cls.join(" ")}" data-key="${slot}" style="${style}" title="${esc(label + (acts.length ? " — " + acts.map(a => a.n).join(", ") : ""))}">
-    <span class="kl">${esc(label)}</span>${a0 ? `<span class="ka">${esc(a0.n)}</span>${acts.length > 1 ? `<span class="kn">+${acts.length - 1}</span>` : ""}` : ""}</button>`;
+  return `<button class="${cls.join(" ")}" data-key="${slot}" style="${style}" title="${esc(label + (acts.length ? " — " + acts.map(NM).join(", ") : ""))}">
+    <span class="kl">${esc(label)}</span>${a0 ? `<span class="ka">${esc(NM(a0))}</span>${acts.length > 1 ? `<span class="kn">+${acts.length - 1}</span>` : ""}` : ""}</button>`;
 }
 function paintKeys() {
   const U = 23.5;
@@ -405,7 +410,7 @@ function rowHTML(a) {
   const pn = a.pn && a.pn[S.preset] ? a.pn[S.preset] : "";
   const note = [a.note, pn].filter(Boolean).join(" ");
   return `<div class="kb-row${lock ? " lock" : a.l === 1 ? " imp" : ""}${ch ? " chg" : ""}" data-act="${esc(a.id)}">
-    <div class="kr-h"><span class="kr-n">${esc(a.n)}</span><span class="kr-g">${esc(a.g)}</span>${lock ? '<span class="kr-b b-lock">ZORUNLU</span>' : a.l === 1 ? '<span class="kr-b b-imp">ÖNEMLİ</span>' : ""}${ch ? '<span class="kr-b b-chg">DEĞİŞTİ</span>' : ""}</div>
+    <div class="kr-h"><span class="kr-n">${esc(NM(a))}</span><span class="kr-g">${esc(GN(a))}</span>${lock ? '<span class="kr-b b-lock">ZORUNLU</span>' : a.l === 1 ? '<span class="kr-b b-imp">ÖNEMLİ</span>' : ""}${ch ? '<span class="kr-b b-chg">DEĞİŞTİ</span>' : ""}</div>
     <div class="kr-k">${bl.length ? bl.map((b, i) => `<span class="chip">${lock ? esc(bName(b)) : `<button data-op="edit" data-i="${i}" title="Değiştir">${esc(bName(b))}</button><button data-op="del" data-i="${i}" class="x" aria-label="Kaldır">×</button>`}</span>`).join("") : `<span class="chip none">${lock ? "Atama yok (kural)" : "Atanmamış"}</span>`}
       ${lock ? "" : `<button data-op="add" class="kr-add" title="Tuş ekle">+ Tuş</button>${bl.length ? '<button data-op="clear" class="kr-sm">Temizle</button>' : ""}${ch ? '<button data-op="reset" class="kr-sm">↺ Geri al</button>' : ""}`}</div>
     ${note ? `<p class="kr-note">${esc(note)}</p>` : ""}</div>`;
@@ -413,8 +418,9 @@ function rowHTML(a) {
 function paintList() {
   const q = low(S.q.trim());
   let list = D.actions.filter(a => {
-    if (q) return low(a.n + " " + a.g + " " + a.id).includes(q) || S.binds[a.id].some(b => low(bName(b)) === q);
+    if (q) return low(a.n + " " + (a.t || "") + " " + a.g + " " + (a.gt || "") + " " + a.id).includes(q) || S.binds[a.id].some(b => low(bName(b)) === q);
     if (S.filter === "imp") return a.l;
+    if (S.filter === "imp1") return a.l === 1;
     if (S.filter === "chg") return changed(a.id);
     return true;
   });
@@ -422,8 +428,8 @@ function paintList() {
   list.forEach(a => { if (!groups.has(a.g)) groups.set(a.g, []); groups.get(a.g).push(a); });
   const keys = [...groups.keys()].sort((x, y) => score(groups.get(y)) - score(groups.get(x)) || x.localeCompare(y, "tr"));
   $(".kb-groups", root).innerHTML = keys.length ? keys.map(g => {
-    const items = groups.get(g), open = S.open[g] != null ? S.open[g] : (q || S.filter === "chg" || (S.filter === "imp" && items.length <= 12));
-    return `<details class="kb-grp"${open ? " open" : ""} data-g="${esc(g)}"><summary><span>${esc(g)}</span><span class="cnt">${items.length}</span></summary>${open ? items.map(rowHTML).join("") : ""}</details>`;
+    const items = groups.get(g), open = S.open[g] != null ? S.open[g] : (q || S.filter === "chg" || ((S.filter === "imp" || S.filter === "imp1") && items.length <= 12));
+    return `<details class="kb-grp"${open ? " open" : ""} data-g="${esc(g)}"><summary><span>${esc(GN(items[0]))}</span><span class="cnt">${items.length}</span></summary>${open ? items.map(rowHTML).join("") : ""}</details>`;
   }).join("") : `<p class="kb-empty">${S.filter === "chg" ? "Henüz bir değişiklik yapmadın." : "Sonuç yok."}</p>`;
   root.querySelectorAll(".kb-grp").forEach(d => d.addEventListener("toggle", () => {
     const g = d.dataset.g; S.open[g] = d.open;
@@ -446,14 +452,14 @@ function capPaint() {
   const b = c.b ? Object.assign({}, c.b, { mods: c.mods || undefined, dbl: v && c.dbl && c.b.k != null || undefined, click: c.b.m != null && c.click || undefined }) : null;
   const clash = b ? D.actions.filter(x => x.id !== c.id && (x.x === a.x || x.x === "inf" || a.x === "inf") && S.binds[x.id].some(y => sameB(y, b))) : [];
   box.innerHTML = `<div class="kc-win" role="dialog" aria-label="Tuş ata">
-    <p class="kc-t">${esc(a.n)} <small>${esc(a.g)}</small></p>
+    <p class="kc-t">${esc(NM(a))} <small>${esc(GN(a))}</small></p>
     <div class="kc-pad" tabindex="0">${b ? `<b>${esc(bName(b))}</b>` : "Bir tuşa bas, fareyle tıkla ya da yukarıdaki klavyeden seç…"}</div>
     <div class="kc-opts">
       ${["S", "C", "A"].map(m => `<label><input type="checkbox" data-m="${m}" ${c.mods.includes(m) ? "checked" : ""}> ${{ S: "Shift", C: "Ctrl", A: "Alt" }[m]}</label>`).join("")}
       ${v ? `<label><input type="checkbox" data-dbl ${c.dbl ? "checked" : ""}> 2× (çift dokunuş)</label><label><input type="checkbox" data-click ${c.click ? "checked" : ""}> Fare: kısa tık</label>` : ""}
     </div>
     ${v ? '<p class="kc-n">Arma\'nın kendi tuşlarında tek bir değiştirici (Shift, Ctrl ya da Alt) kullanılabilir.</p>' : ""}
-    ${clash.length ? `<div class="kc-clash"><b>Bu tuş şunlarda da kullanılıyor:</b> ${clash.map(x => esc(x.n) + ' <small>(' + esc(x.g) + ")</small>").join(", ")}
+    ${clash.length ? `<div class="kc-clash"><b>Bu tuş şunlarda da kullanılıyor:</b> ${clash.map(x => esc(NM(x)) + ' <small>(' + esc(GN(x)) + ")</small>").join(", ")}
        <label><input type="checkbox" data-steal> Onlardan kaldır</label></div>` : ""}
     <div class="kc-btns"><button class="btn ghost" data-cap="no">Vazgeç</button><button class="btn" data-cap="ok" ${b ? "" : "disabled"}>Kaydet</button></div></div>`;
   box.querySelector(".kc-pad").focus();
@@ -527,14 +533,33 @@ function loadZip() {
   if (window.JSZip) return Promise.resolve();
   return zipP || (zipP = new Promise((ok, no) => { const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"; s.onload = ok; s.onerror = no; document.head.appendChild(s); }));
 }
-async function download() {
+function download() {
+  if (S.own) return build(null);
+  const tpl = S.preset === "own" ? "vanilla" : S.preset;
+  const box = $(".kb-cap", root); box.hidden = false;
+  box.innerHTML = `<div class="kc-win" role="dialog" aria-label="Profil adı">
+    <p class="kc-t">Profil ismi ne olsun?</p>
+    <input class="kb-q kc-name" maxlength="32" value="${esc(store.get("phx-kb-name") || D.files[tpl].name)}" aria-label="Profil adı">
+    <p class="kc-n">Oyunda Profil menüsünde bu isimle görünür. Harf, rakam, boşluk, - ve _ kullanabilirsin.</p>
+    <div class="kc-btns"><button class="btn ghost" data-nm="no">Vazgeç</button><button class="btn" data-nm="ok">İndir</button></div></div>`;
+  const inp = box.querySelector(".kc-name"); inp.focus(); inp.select();
+  const go = () => {
+    const n = inp.value.replace(/[^\p{L}\p{N} _-]/gu, "").replace(/\s+/g, " ").trim();
+    if (!n) { inp.focus(); return; }
+    store.set("phx-kb-name", n); box.hidden = true; box.innerHTML = ""; build(n);
+  };
+  box.querySelector("[data-nm=ok]").onclick = go;
+  box.querySelector("[data-nm=no]").onclick = () => { box.hidden = true; box.innerHTML = ""; };
+  inp.onkeydown = e => { if (e.key === "Enter") go(); if (e.key === "Escape") box.querySelector("[data-nm=no]").click(); };
+}
+async function build(pname) {
   const btn = $(".kb-dl", root); btn.disabled = true; const old = btn.textContent; btn.textContent = "Hazırlanıyor…";
   try {
     await loadZip();
     const tpl = S.preset === "own" ? (store.get("phx-kb-preset") || "vanilla") : S.preset, f = D.files[tpl];
     const get = (p, bin) => fetch(BASE + f.dir + "/" + p).then(r => { if (!r.ok) throw new Error(p); return bin ? r.arrayBuffer() : r.text(); });
     const own = S.preset === "own" || S.own ? S.own : null;
-    const name = own ? own.name : f.name;
+    const name = own ? own.name : pname;
     const ptext = own && own.prof ? own.prof : await get(f.name + ".Arma3Profile");
     const vbuf = own && own.vars ? own.vars : await get(f.name + ".vars.Arma3Profile", true);
     const vb = {}, cb = {};
@@ -543,7 +568,7 @@ async function download() {
     const rr = rapLoad(vbuf); regWrite(rr, cb); const outVars = rapDump(rr);
     // kontrol: yazdığımızı geri okuyup karşılaştır
     const back = regRead(rapLoad(outVars.buffer)); for (const k in cb) if (JSON.stringify(cbaClean(back[k])) !== JSON.stringify(cb[k])) throw new Error("Doğrulama başarısız: " + k);
-    const z = new JSZip(), fn = own ? own.fname : name, dir = z.folder(fn);
+    const z = new JSZip(), fn = own ? own.fname : encodeURIComponent(name), dir = z.folder(fn);
     dir.file(fn + ".Arma3Profile", outProf);
     dir.file(fn + ".vars.Arma3Profile", outVars);
     if (!own) dir.file("Saved/steam/meta/cacheItems.map", await get("Saved/steam/meta/cacheItems.map", true));
