@@ -22,18 +22,36 @@
 <main class="band"><div class="wrap">
 <!-- İÇERİK BAŞLANGICI: bu sayfanın metinlerini ve görsellerini buraya ekle -->
 <div class="read-prog" aria-hidden="true"><span></span></div>
+<div class="doc"><nav class="toc" aria-label="Bu sayfada"><div class="toc-head">BU SAYFADA <span class="toc-pct">%0</span></div><ol><li class="toc-h2"><a href="#envanter-esyalari">ENVANTER EŞYALARI</a></li><li class="toc-h2"><a href="#ace-kargo-lojistigi">ACE KARGO LOJİSTİĞİ</a></li><li class="toc-h3"><a href="#araca-kargo-yukleme">Araca kargo yükleme</a></li></ol></nav><div class="doc-body">
 <section class="gs-sec">
-<p class="ta-center"><strong>Lojistik mantığı ikiye bölünür:</strong></p>
+<p class="ed-lead">Araçlara eşya ve kargo yüklemenin iki ayrı mantığı var: envantere giren eşyalar ve ACE kargo sistemi.</p>
+<div class="ed-cards" style="--min:280px">
+<div class="ed-card c-blue"><h3 class="nt">1 · Envanter eşyaları</h3><p>Envantere alınabilen her şey. Aracın envanterine konur.</p></div>
+<div class="ed-card c-orange"><h3 class="nt">2 · ACE kargo</h3><p>Sandık, benzin bidonu gibi fiziksel objeler. Aracın sanal kargo alanına yüklenir.</p></div>
+</div>
 </section>
 <section class="gs-sec">
-<div class="gs-row"><div class="gs-col" style="--s:7"><h2 id="envanter-esyalari" class="ta-right">ENVANTER EŞYALARI</h2>
-<p class="ta-right">[I] tuşuna bastığınız zaman envanter içine alınabilen her obje eşya olarak sayılır ve bu objeleri aracın da envanterine atabilirsiniz. Aracın envanterini kullanır, I'ya bastığınız zaman aracın envanterini sol aşağıda doluluk oranını görebilirsiniz. Bu kısma eşyalar yerleştirilir.</p></div><div class="gs-col" style="--s:5"><figure class="gs-img"><img alt="" loading="lazy" src="../images/14feb69d15.webp"/></figure></div></div>
+<h2 id="envanter-esyalari">ENVANTER EŞYALARI</h2>
+<p class="ta-justify"><kbd>I</kbd> tuşuna bastığında envantere alınabilen her obje eşya sayılır ve bunları aracın envanterine de koyabilirsin. Aracın yanında <kbd>I</kbd>'ya basınca aracın envanteri açılır; sol altta doluluk oranını görürsün.</p>
+<div class="gs-row"><div class="gs-col" style="--s:6"><figure class="gs-img"><img alt="Araç envanteri" loading="lazy" src="../images/14feb69d15.webp"></figure></div><div class="gs-col" style="--s:6"><figure class="gs-img"><img alt="Araca kargo yükleme" loading="lazy" src="../images/653d2e9ade.webp"></figure></div></div>
 </section>
 <section class="gs-sec">
-<div class="gs-row"><div class="gs-col" style="--s:5"><figure class="gs-img"><img alt="" loading="lazy" src="../images/653d2e9ade.webp"/></figure>
-<p>Bir araca kargoyu iki şekilde yükleyebilirsiniz:</p><ol><li>Eşyayı aracın yakınına getirir ardından [WINDOWS] ile eşyaya bakıp, Yükle/Load &gt; Yüklenecek Araç'ı seçerek yapabilirsiniz.</li><li>Eşyayı elinizde taşıyorken araca bakarak [Fare Sol Tıkı] yaparak direk yükleyebilirsiniz.</li></ol><p><strong>NOT: </strong>Eğer ki araçta yeterli kargo boşluğu yoksa araca yükleme ibarelerini göremezsiniz.</p></div><div class="gs-col" style="--s:7"><h2 id="ace-kargo-lojistigi">ACE KARGO LOJİSTİĞİ</h2>
-<p>Envanter eşyası niteliğinden ziyade fiziksel obje olarak sayılan sandık, benzin bidonu gibi eşyalardır ve bu objeleri sırtınıza/envanterinize alamazsınız, bazı statik silahları tripod/ana silah olarak ikiye bölerek sırtınıza alabilirsiniz ya da [WINDOWS] ile taşıyıp/sürükleyebilirsiniz. <br/>ACE modunun lojistik mantığı şu şekildedir, envanterden bağımsız her aracın sanal bir kargo boşluğu vardır. Bu boşluklar mod yapımıcları tarafından mod yapılırken ayarlanır, örneğin bir Zırhlı aracın Kargo boşluğu 2-4 birim arası iken, bir lojistik kamyonun boşluğu 8-20 birim arasında değişmektedir. Az önce bahsettiğim kutuların da bu alanlara sığacak değerleri bulunmaktadır, örneğin Yedek tekerlekler 1x slot/birim yer kaplıyorken, içerisinde mühimmatlarımızın bulunduğu Supply squadlar 2x slot/birim yer kaplamaktadır. 4 slot boşluğu olan bir araç içerisine 1 tekerlek + 1 supply squad eklerseniz 1 slotluk boş yeriniz kalır. Her kargo objesinin ne kadar yer kapladığını [WINDOWS] tuşuna basılı tutarak Check Cargo Size modülü ile kontrol edebilir, araçların boşluğunu da ACE menüsü ile Kargo kısmından bakabilirsiniz.</p></div></div>
+<h2 id="ace-kargo-lojistigi">ACE KARGO LOJİSTİĞİ</h2>
+<p class="ta-justify">Envanter eşyası değil, fiziksel obje sayılan şeylerdir: sandık, benzin bidonu gibi. Bunları sırtına ya da envanterine alamazsın; <kbd>Win</kbd> ile taşır veya sürüklersin. Bazı statik silahlar tripod ve ana silah olarak ikiye bölünüp sırta alınabilir.</p>
+<p class="ta-justify">Envanterden bağımsız olarak her aracın sanal bir kargo alanı vardır ve bu değerler mod yapımcıları tarafından belirlenir. Örneğin bir zırhlı aracın kargo alanı 2–4 birim, bir lojistik kamyonunki 8–20 birim arasıdır. Kutuların da kapladığı alan bellidir: yedek tekerlek 1 birim, mühimmatlarımızın olduğu supply kutusu 2 birim.</p>
+<div class="ed-card" style="max-width:620px"><h3 class="nt">Örnek: 4 birimlik araç</h3>
+<div class="ed-slots"><span class="s-tk">TEKERLEK</span><span class="s-sp">SUPPLY</span><span class="s-sp">SUPPLY</span><span class="s-free">BOŞ</span></div>
+<p>1 tekerlek (1 birim) + 1 supply kutusu (2 birim) yüklersen 1 birim boş yerin kalır.</p></div>
+<h3 id="araca-kargo-yukleme" style="margin-top:20px">Araca kargo yükleme</h3>
+<ol class="ed-steps">
+<li><b>Etkileşim menüsüyle</b>Eşyayı aracın yanına getir, <kbd>Win</kbd> ile eşyaya bakıp <b>Yükle (Load) › araç</b> seç.</li>
+<li><b>Taşırken</b>Eşyayı elinde taşırken araca bakıp <kbd>Sol tık</kbd> yap; doğrudan yüklenir.</li>
+</ol>
+<p class="ed-note"><b>Not:</b> Araçta yeterli kargo alanı yoksa yükleme seçenekleri hiç görünmez. Bir objenin ne kadar yer kapladığını <kbd>Win</kbd> basılı tutup <b>Check Cargo Size</b> ile, aracın boş alanını ise ACE menüsünün <b>Kargo</b> kısmından görebilirsin.</p>
 </section>
+
+
+</div></div>
 <!-- İÇERİK SONU -->
 </div></main>
 
