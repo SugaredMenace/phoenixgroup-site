@@ -826,6 +826,46 @@ function revealInit() {
 }
 revealInit();
 
+
+/* =========================================================
+   S.S.S. — sorular yumuşak açılıp kapanır; yandaki görsel soruların açılmasıyla büyümez
+   ========================================================= */
+const faqReduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+function faqAnim(d, from, to, done) {
+  if (d._anim) d._anim.cancel();
+  d.style.overflow = "hidden";
+  d._anim = d.animate({ height: [from + "px", to + "px"] }, { duration: 340, easing: "cubic-bezier(.2,.7,.2,1)" });
+  const end = () => { d._anim = null; d.style.overflow = ""; done && done(); };
+  d._anim.onfinish = end;
+  d._anim.oncancel = () => { d._anim = null; d.style.overflow = ""; };
+}
+document.addEventListener("click", e => {
+  const sm = e.target.closest && e.target.closest(".faq summary");
+  if (!sm || faqReduce()) return;
+  e.preventDefault();
+  const d = sm.parentElement, body = sm.nextElementSibling;
+  const from = d.offsetHeight, closedH = sm.offsetHeight + (d.offsetHeight - d.clientHeight);
+  if (!d.open || d.classList.contains("closing")) {
+    d.classList.remove("closing");
+    d.open = true;
+    faqAnim(d, from, d.offsetHeight);
+    if (body) body.animate({ opacity: [0, 1], transform: ["translateY(-6px)", "none"] }, { duration: 300, easing: "ease-out" });
+  } else {
+    d.classList.add("closing");
+    faqAnim(d, from, closedH, () => { d.open = false; d.classList.remove("closing"); });
+    if (body) body.animate({ opacity: [1, 0] }, { duration: 200, easing: "ease-in", fill: "forwards" }).onfinish = function () { this.cancel(); };
+  }
+});
+function faqInit() {
+  // görselin yüksekliği: tüm sorular kapalıyken bölümün yüksekliği (sonradan açılan sorular onu uzatmaz)
+  const s = document.getElementById("sss"), bg = s && s.querySelector(".faq-bg");
+  if (!bg) return;
+  if (matchMedia("(max-width: 860px)").matches) { bg.style.height = ""; return; }
+  if (!s.querySelector("details[open]")) bg.style.height = s.offsetHeight + "px";
+}
+if (!window.__phxFaq) { window.__phxFaq = true; addEventListener("resize", () => faqInit()); }
+faqInit();
+
 /* =========================================================
    SAYFA GEÇİŞİ — site içi bağlantılarda sayfayı yeniden yüklemek yerine
    sadece içeriği değiştirir; böylece müzik kesilmez.
@@ -853,6 +893,7 @@ if (location.protocol !== "file:" && window.fetch && window.DOMParser && history
     markZoomable();
     docInit();
     opMapInit();
+    faqInit();
     document.documentElement.classList.remove("has-vid");
     placeVideo();
     const hash = new URL(url, location.href).hash;

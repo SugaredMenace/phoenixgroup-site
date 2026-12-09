@@ -678,3 +678,6 @@ html.rv-on .rv.rv-in{opacity:1;transform:none}
 
 .om-sep{margin:10px 0 4px;padding-top:10px;border-top:2px solid var(--or);font:500 10px var(--mono);letter-spacing:.12em;color:var(--or);text-transform:uppercase}
 .om-pop-g{font-size:11px;color:var(--muted);margin-top:2px}
+
+.media-thumbs figcaption{display:flex;flex-direction:column;gap:3px}
+.tc-by{font:400 11px var(--body);letter-spacing:0;text-transform:none;color:#8a857d}

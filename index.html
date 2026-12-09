@@ -108,13 +108,14 @@
 .faq summary::-webkit-details-marker{display:none}
 .faq summary::after{content:"+";color:var(--or);font-size:24px;line-height:1;transition:transform .2s}
 .faq details[open] summary::after{transform:rotate(45deg)}
+.faq details.closing summary::after{transform:none}
 .faq details>div{padding:0 0 18px;color:#d8d2c8}
 .faq ul{margin:0;padding-left:20px}
 /* S.S.S. görseli: bölümün sol yarısını ekran kenarından sorulara kadar, tam yükseklikte kaplar */
 #sss{position:relative;overflow:hidden}
 #sss .faq{position:relative;z-index:1}
 #sss h2{text-shadow:0 2px 18px rgba(0,0,0,.8)}
-.faq-bg{position:absolute;left:0;top:0;bottom:0;width:calc((100% - min(1180px, 100% - 2 * max(5vw, 16px))) / 2 + min(1180px, 100% - 2 * max(5vw, 16px)) * .36);
+.faq-bg{position:absolute;left:0;top:0;bottom:0;max-height:100%;width:calc((100% - min(1180px, 100% - 2 * max(5vw, 16px))) / 2 + min(1180px, 100% - 2 * max(5vw, 16px)) * .36);
   background:url(images/faq-figur.webp) 62% 30%/cover no-repeat;
   -webkit-mask-image:linear-gradient(90deg,#000 62%,transparent),linear-gradient(180deg,transparent,#000 10%,#000 90%,transparent);-webkit-mask-composite:source-in;
   mask-image:linear-gradient(90deg,#000 62%,transparent),linear-gradient(180deg,transparent,#000 10%,#000 90%,transparent);mask-composite:intersect}
