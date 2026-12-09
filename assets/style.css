@@ -815,3 +815,9 @@ html.rv-on .rv.rv-in{opacity:1;transform:none}
 .cf-b{display:flex;gap:6px;flex:none}
 .cf-fixb{color:var(--or)!important;border-color:#7a4a1a!important}
 .cf-diff{background:#151b24;border:1px solid #2b3b52}
+.dos-ops{display:flex;flex-wrap:wrap;justify-content:center;gap:16px}
+.dos-op{display:flex;flex-direction:column;align-items:center;gap:6px;width:230px;padding:18px 14px 16px;border:1px solid var(--line);border-radius:12px;background:radial-gradient(ellipse at 50% 30%,#2a2118 0%,var(--panel) 70%);text-decoration:none;color:var(--ink);transition:border-color .2s,transform .2s}
+.dos-op:hover{border-color:var(--or);transform:translateY(-3px)}
+.dos-op img{height:210px;width:auto;object-fit:contain;filter:drop-shadow(0 8px 14px #000a);margin-bottom:6px}
+.do-name{font:600 17px var(--head);letter-spacing:.03em;text-align:center}
+.do-sub{font-size:12px;color:var(--muted);text-align:center}
