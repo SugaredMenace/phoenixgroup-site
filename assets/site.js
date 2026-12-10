@@ -154,7 +154,7 @@ document.addEventListener("click", e => { const h = document.getElementById("sit
    ========================================================= */
 const SOUNDCLOUD = "https://api.soundcloud.com/playlists/2341424703";
 const GIRIS_EKRANI = true;
-const VARSAYILAN_SES = 25; // ziyaretçi sesi kendisi değiştirmediyse oynatıcı bu seviyede (0–100) başlar
+const VARSAYILAN_SES = 5; // ziyaretçi sesi kendisi değiştirmediyse oynatıcı bu seviyede (0–100) başlar
 const KARISIK = true; // true: liste her oturumda yeniden karıştırılır, şarkılar tekrar etmeden rastgele çalar
 // Giriş ekranının ve ana sayfa üst bölümünün arka plan videosu (sessiz döngü).
 // Sitedeki bir dosya ("videos/arka-plan.mp4") ya da YouTube bağlantısı olabilir. Boş bırakılırsa fotoğraf kalır.
