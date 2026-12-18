@@ -70,12 +70,30 @@
 <section class="gs-sec">
 <h2 id="ekipmanlar">EKİPMANLAR</h2>
 <h3 id="bandajlar">Bandajlar</h3>
-<p class="ta-justify">Bandajlar tek kullanımlıktır ve aktif kanayan yaraları kapatır. Uygulandıktan sonra yara tekrar açılabilir; bu yüzden en kısa sürede bir sıhhiyeciye gösterilip dikiş atılmalıdır. Dikişle kapatılan yaralar, yeni bir travma alınmadıkça açılmaz. Bandajlar vücudun her bölgesine, panelin <b>Bandaj</b> sekmesinden uygulanır. Etkinlik ve tekrar açılma ihtimali yara türüne ve büyüklüğüne göre değişir:</p>
-<div class="ed-cards" style="--min:260px">
-<div class="ed-card"><h3 class="nt">Tedavi etkinliği <small>en iyiden kötüye</small></h3><ol class="ed-rank" lang="en"><li>Elastic Bandage</li><li>Field Dressing</li><li>Packing Bandage</li><li>QuikClot</li></ol></div>
-<div class="ed-card"><h3 class="nt">Tekrar açılma riski <small>en azdan en çoğa</small></h3><ol class="ed-rank" lang="en"><li>QuikClot</li><li>Field Dressing</li><li>Packing Bandage</li><li>Elastic Bandage</li></ol></div>
+<p class="ed-badge" lang="en">MOAR Rebalance v1.2.8</p>
+<p class="ta-justify">Bandajlar tek kullanımlıktır ve aktif kanayan yaraları kapatır. Uygulandıktan sonra yara tekrar açılabilir; bu yüzden en kısa sürede bir sıhhiyeciye gösterilip dikiş atılmalıdır. Dikişle kapatılan yaralar, yeni bir travma alınmadıkça açılmaz. Bandajlar vücudun her bölgesine, panelin <b>Bandaj</b> sekmesinden uygulanır. Phoenix Group'ta bandajlar <span lang="en">MOAR Rebalance</span> ile yeniden dengelendi: her bandajın hızı, bir uygulamada kapattığı yara sayısı ve ağırlığı farklıdır.</p>
+<div class="ed-table-wrap"><table class="ed-table">
+<thead><tr><th>Özellik</th><th lang="en">Basic</th><th lang="en">QuickClot</th><th lang="en">Elastic</th><th lang="en">Packing</th></tr></thead>
+<tbody>
+<tr><th>Normal süre</th><td>7 sn</td><td>4 sn</td><td>30 sn</td><td>10 sn</td></tr>
+<tr><th>Medic süresi</th><td>5 sn</td><td>2 sn</td><td>15 sn</td><td>7 sn</td></tr>
+<tr><th>Doctor süresi</th><td>5 sn</td><td>2 sn</td><td>15 sn</td><td>7 sn</td></tr>
+<tr><th>Yara kapasitesi</th><td>2</td><td>1</td><td>15</td><td>3</td></tr>
+<tr><th>Etkinlik <small lang="en">(Efficiency)</small></th><td>Yüksek</td><td>Orta</td><td>Yüksek</td><td>Yüksek</td></tr>
+<tr><th>Tekrar açılma <small lang="en">(Reopening)</small></th><td>Orta</td><td>Orta / Yüksek</td><td>Düşük</td><td>Düşük</td></tr>
+<tr><th>Ağırlık <small lang="en">(Mass)</small></th><td>0.6</td><td>0.6</td><td>4.0</td><td>0.6</td></tr>
+</tbody></table></div>
+<p class="ed-note">Yara kapasitesi: bir uygulamada kapatılan yara sayısı. Medic ve Doctor süreleri, sıhhiye eğitimi almış oyuncuların uygulama süresidir.</p>
+<div class="ed-cards" style="--min:340px;margin-top:18px">
+<div class="ed-card c-green"><h3 class="nt"><span lang="en">Basic Bandage</span> <small>Standart piyade bandajı</small></h3><p class="ed-badge g" lang="en">Standard Issue</p><ul>
+<li>Her piyadenin envanterinde bulunur.</li><li>İki yarayı tek uygulamada kapatır.</li><li>Dengeli, genel amaçlı tedavi seçeneğidir.</li><li>Her yara türünde kullanılabilir.</li></ul></div>
+<div class="ed-card c-orange"><h3 class="nt"><span lang="en">QuickClot</span> <small>Acil müdahale bandajı</small></h3><p class="ed-badge o" lang="en">Emergency Treatment</p><ul>
+<li>En hızlı uygulanan bandajdır.</li><li>Tek yara kapatır.</li><li>Etkinliği orta seviyededir.</li><li>Tekrar açılma ihtimali orta/yüksektir.</li><li>Zaman kazanmak ve hızlı müdahale etmek için kullanılır.</li></ul></div>
+<div class="ed-card c-blue"><h3 class="nt"><span lang="en">Elastic Bandage</span> <small>Ağır, çoklu yara tedavisi</small></h3><p class="ed-badge b" lang="en">Heavy Duty Treatment</p><ul>
+<li>Tek uygulamada 15 yara kapatır.</li><li>Uygulaması oldukça uzun sürer.</li><li>Etkinliği yüksek, tekrar açılma ihtimali düşüktür.</li><li>Ağır olduğu için daha çok Medic ekipmanıdır.</li></ul></div>
+<div class="ed-card c-green"><h3 class="nt"><span lang="en">Packing Bandage</span> <small>Hafif ve güvenilir tedavi</small></h3><p class="ed-badge g" lang="en">General Medical Treatment</p><ul>
+<li>Tek uygulamada 3 yara kapatır.</li><li><span lang="en">Elastic</span>'e kıyasla daha hızlıdır.</li><li>Etkinliği yüksek, tekrar açılma ihtimali düşüktür.</li><li>Hafif olduğu için Medic için daha taşınabilir bir seçenektir.</li></ul></div>
 </div>
-<p class="ed-quote">Normal piyade olacaksanız genel olarak Field Dressing almanızı tavsiye ederim.<cite>— Sanitäter</cite></p>
 <h3 id="diger-ekipmanlar" style="margin-top:22px">Diğer ekipmanlar</h3>
 <dl class="ed-dl">
 <div><dt>Turnike</dt><dd>Birden çok kez kullanılır; kol ve bacaklara uygulanır. Kanamayı anında durdurur. 5 dakikadan uzun kalırsa acı verir ve bandaj yapılana kadar topallatır. <b>Bandaj</b> sekmesinden uygulanır.</dd></div>
