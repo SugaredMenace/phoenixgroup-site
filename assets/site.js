@@ -22,25 +22,41 @@ const NAV = [
     { t: "Phoenix Nest", h: "phoenix-nest/index.html" }
   ]},
   { t: "Campaign'ler", h: "campaign/index.html", sub: [
-    { t: "2035", h: "campaign/2035/index.html", sub: [
-      { t: "Operation East Wind", h: "campaign/2035/east-wind/index.html" },
-      { t: "Operation Frostbite", h: "campaign/2035/frostbite/index.html" }
+    { t: "Ana Campaign", h: "campaign/index.html", sub: [
+      { t: "2035", h: "campaign/2035/index.html", sub: [
+        { t: "Operation East Wind", h: "campaign/2035/east-wind/index.html" },
+        { t: "Operation Frostbite", h: "campaign/2035/frostbite/index.html" }
+      ]},
+      { t: "1970-1990 Spetsnaz", h: "campaign/spetsnaz/index.html", sub: [
+        { t: "Operation Entry", h: "campaign/spetsnaz/entry/index.html" },
+        { t: "Operation Strike Hidden in Deep", h: "campaign/spetsnaz/strike-hidden-in-deep.html" }
+      ]},
+      { t: "1990-2007 USMC", h: "campaign/usmc/index.html", sub: [
+        { t: "Operation Desert Storm", h: "campaign/usmc/desert-storm/index.html" },
+        { t: "Operation Anaconda", h: "campaign/usmc/anaconda/index.html" },
+        { t: "Operation Free Sahrani", h: "campaign/usmc/free-sahrani/index.html" }
+      ]},
+      { t: "WW2", h: "campaign/ww2.html" },
+      { t: "PMC", h: "campaign/pmc/index.html", sub: [
+        { t: "Operation Sombre", h: "campaign/pmc/sombre.html" },
+        { t: "Operatörler (PMC)", h: "campaign/pmc/operatorler.html" }
+      ]},
+      { t: "Finnish Coastal Jaegers", h: "campaign/finnish-coastal-jaegers.html" }
     ]},
-    { t: "1970-1990 Spetsnaz", h: "campaign/spetsnaz/index.html", sub: [
-      { t: "Operation Entry", h: "campaign/spetsnaz/entry/index.html" },
-      { t: "Operation Strike Hidden in Deep", h: "campaign/spetsnaz/strike-hidden-in-deep.html" }
+    { t: "Funop", h: "campaign/funop/index.html", sub: [
+      { t: "Operation Shinies", h: "campaign/funop/shinies.html" },
+      { t: "Operation Cocainum", h: "campaign/funop/cocainum.html" },
+      { t: "Operation Unknown", h: "campaign/funop/unknown.html" },
+      { t: "Sound of da' Police", h: "campaign/funop/sound-of-da-police.html" },
+      { t: "Operation Freedom", h: "campaign/funop/freedom.html" }
     ]},
-    { t: "1990-2007 USMC", h: "campaign/usmc/index.html", sub: [
-      { t: "Operation Desert Storm", h: "campaign/usmc/desert-storm/index.html" },
-      { t: "Operation Anaconda", h: "campaign/usmc/anaconda/index.html" },
-      { t: "Operation Free Sahrani", h: "campaign/usmc/free-sahrani/index.html" }
-    ]},
-    { t: "WW2", h: "campaign/ww2.html" },
-    { t: "PMC", h: "campaign/pmc/index.html", sub: [
-      { t: "Operation Sombre", h: "campaign/pmc/sombre.html" },
-      { t: "Operatörler (PMC)", h: "campaign/pmc/operatorler.html" }
-    ]},
-    { t: "Finnish Coastal Jaegers", h: "campaign/finnish-coastal-jaegers.html" }
+    { t: "Ortak Operasyonlar", h: "campaign/ortak-operasyonlar/index.html", sub: [
+      { t: "Operation Free Neptune", h: "campaign/ortak-operasyonlar/free-neptune.html" },
+      { t: "Operation Safe Passage", h: "campaign/ortak-operasyonlar/safe-passage.html" },
+      { t: "Operation Viper Strike", h: "campaign/ortak-operasyonlar/viper-strike.html" },
+      { t: "Operation Homeland", h: "campaign/ortak-operasyonlar/homeland.html" },
+      { t: "Operation Ghost Beacon", h: "campaign/ortak-operasyonlar/ghost-beacon.html" }
+    ]}
   ]},
   { t: "Operatörler", h: "operatorler/index.html", sub:
     ["Sugar","Hades","Skif","Belali","Maekan","Sanitater","Rommel","Marty","Nova","Oliver","Tubedis","Pompur","Snake","Dream"]
@@ -64,6 +80,19 @@ const R = h => new URL(location.protocol === "file:" ? h : (clean(h) || "./"), R
 const pathOf = u => new URL(u, location.href).pathname.replace(/index\.html$/, "").replace(/\.html$/, "");
 const isHere = h => pathOf(R(h)) === pathOf(location.href);
 let here = "";
+// Bilgisayardan dosya olarak açınca (file://) temiz adresler klasör listesi açar:
+// sayfadaki bağlantılara index.html / .html geri eklenir. Canlı sitede hiçbir şey değişmez.
+if (location.protocol === "file:") {
+  const fixFile = () => document.querySelectorAll("a[href]").forEach(a => {
+    const h = a.getAttribute("href");
+    if (!h || /^([a-z]+:|#|\/\/)/i.test(h)) return;
+    const m = h.match(/^([^?#]*)(.*)$/), p = m[1];
+    if (!p) return;
+    if (p.endsWith("/")) a.setAttribute("href", p + "index.html" + m[2]);
+    else if (!/\.[a-z0-9]+$/i.test(p.split("/").pop())) a.setAttribute("href", p + ".html" + m[2]);
+  });
+  document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", fixFile) : fixFile();
+}
 
 const cur = h => isHere(h) ? ' aria-current="page"' : "";
 const inTree = n => isHere(n.h) || (n.sub || []).some(inTree);

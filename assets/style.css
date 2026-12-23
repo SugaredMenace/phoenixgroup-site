@@ -934,3 +934,34 @@ h3 .ed-badge{margin:0 0 0 8px}
 .ed-badge.o{background:rgba(255,107,26,.15);color:#ff8a4c}
 .ed-badge.b{background:rgba(79,140,255,.15);color:#79a8ff}
 .ed-card ul{margin:0;padding-left:18px}.ed-card ul li{margin:4px 0}
+/* campaign kategorileri (Ana Campaign / Funop / Ortak Operasyonlar) */
+.camp-cats{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 0 22px}
+.camp-cats a{font:600 12px var(--mono);letter-spacing:.12em;text-transform:uppercase;padding:9px 16px;border:1px solid var(--line);color:#d8d2c8;text-decoration:none;background:var(--panel)}
+.camp-cats a:hover{border-color:var(--or);color:var(--or)}
+.camp-cats a.on{border-color:var(--or);background:var(--or);color:#140800}
+.camp-intro{color:var(--muted);margin:0 auto 18px;max-width:640px}
+.camp-ph{aspect-ratio:16/9;background:repeating-linear-gradient(135deg,#141416 0 14px,#18181b 14px 28px);display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--line)}
+.camp-ph-mark{font:700 56px var(--display,inherit);color:#2c2c31;letter-spacing:.04em}
+.camp-ph:hover .camp-ph-mark{color:var(--or)}
+a.camp-ph{text-decoration:none}
+.camp-ph .camp-ph-mark{font-size:64px;line-height:1;text-decoration:none}
+/* ortak operasyon sayfaları */
+.oo-tags{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
+.oo-tags-h{font:600 11px var(--mono);letter-spacing:.14em;color:var(--or);margin-right:6px}
+.oo-tag{font:500 12px var(--mono);letter-spacing:.06em;padding:6px 12px;border:1px solid var(--line);background:var(--panel)}
+.oo-list{margin:0;padding-left:20px}.oo-list li{margin:6px 0}
+.oo-veh{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.oo-veh li{font:500 13px var(--mono);padding:9px 12px;border:1px solid var(--line);background:var(--panel)}
+.oo-facts{margin:0;display:grid;gap:10px}
+.oo-facts div{border-left:2px solid var(--or);padding:4px 0 4px 12px}
+.oo-facts dt{font:600 11px var(--mono);letter-spacing:.14em;color:var(--muted)}
+.oo-facts dd{margin:2px 0 0;font-weight:500}
+.oo-slides{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+/* funop: olay zinciri */
+.uk-chain{list-style:none;margin:0;padding:0;display:grid;gap:14px;counter-reset:none}
+.uk-chain li{display:grid;grid-template-columns:64px 1fr;gap:16px;align-items:start;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--or);padding:16px 18px}
+.uk-chain li:last-child{border-left-color:#b3261e}
+.uk-no{font:700 30px var(--mono);color:var(--or);line-height:1}
+.uk-chain li:last-child .uk-no{color:#e5483d}
+.uk-chain h3{margin:0 0 6px}
+.uk-chain p{margin:0}
