@@ -902,6 +902,38 @@ document.addEventListener("click", e => {
     if (body) body.animate({ opacity: [1, 0] }, { duration: 200, easing: "ease-in", fill: "forwards" }).onfinish = function () { this.cancel(); };
   }
 });
+function egitimInit() {
+  const root = document.querySelector(".ep"); if (!root) return;
+  const KEY = "phx-egitim-done";
+  let done = [];
+  try { done = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) {}
+  const steps = [...root.querySelectorAll(".ep-step")];
+  const paint = () => {
+    let cur = null;
+    steps.forEach(li => {
+      const on = done.includes(li.dataset.k);
+      li.classList.toggle("is-done", on); li.classList.remove("is-cur");
+      const b = li.querySelector(".ep-node");
+      b.setAttribute("aria-pressed", on); b.setAttribute("aria-label", (on ? "Tamamlanmadı olarak işaretle: " : "Tamamlandı olarak işaretle: ") + li.dataset.t);
+      if (!on && !cur) cur = li;
+    });
+    const n = steps.filter(li => li.classList.contains("is-done")).length;
+    root.querySelector(".ep-done").textContent = n;
+    root.querySelector(".ep-bar span").style.width = (n / steps.length * 100) + "%";
+    root.querySelector(".ep-rank").textContent = n === steps.length ? "Tüm eğitimler tamam. Sahaya hazırsın." : n >= 4 ? "Temel eğitim tamam. Taktik aşamasındasın." : "Temel aşamadasın.";
+    const nx = root.querySelector(".ep-next");
+    if (cur) { cur.classList.add("is-cur"); nx.querySelector(".ep-next-t").textContent = cur.dataset.t; nx.href = cur.querySelector(".ep-card").href; nx.firstElementChild.firstChild.textContent = "Sıradaki: "; }
+    else { nx.querySelector(".ep-next-t").textContent = "Baştan göz at"; nx.firstElementChild.firstChild.textContent = ""; nx.href = steps[0].querySelector(".ep-card").href; }
+  };
+  steps.forEach(li => li.querySelector(".ep-node").addEventListener("click", () => {
+    const k = li.dataset.k;
+    done = done.includes(k) ? done.filter(x => x !== k) : done.concat(k);
+    try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {}
+    paint();
+  }));
+  paint();
+}
+egitimInit();
 function faqInit() {
   // görselin yüksekliği: tüm sorular kapalıyken bölümün yüksekliği (sonradan açılan sorular onu uzatmaz)
   const s = document.getElementById("sss"), bg = s && s.querySelector(".faq-bg");
@@ -942,6 +974,7 @@ if (location.protocol !== "file:" && window.fetch && window.DOMParser && history
     opMapInit();
     kbInit();
     faqInit();
+    egitimInit();
     document.documentElement.classList.remove("has-vid");
     placeVideo();
     const hash = new URL(url, location.href).hash;
