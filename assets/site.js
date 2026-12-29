@@ -59,7 +59,7 @@ const NAV = [
     ]}
   ]},
   { t: "Operatörler", h: "operatorler/index.html", sub:
-    ["Sugar","Hades","Skif","Belali","Maekan","Sanitater","Rommel","Marty","Nova","Oliver","Tubedis","Pompur","Snake","Dream"]
+    ["Sugar","Hades","Skif","Belali","Maekan","Sanitater","Rommel","Marty","Nova","Oliver","Tubedis","Dream"]
       .map(n => ({ t: n, h: "operatorler/" + n.toLowerCase() + ".html" }))
   },
   { t: "Medya", h: "medya/index.html" },
